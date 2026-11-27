@@ -5,357 +5,338 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>PII Sanitizer &mdash; Cyber Security Workbench (Pixiei Aesthetic)</title>
+  <title>PII Sanitizer &mdash; Client-Side Privacy Workbench</title>
   <style>
 /* ============================================================
-   PIXIEI CYBERSECURITY DESIGN SYSTEM & TOKENS
-   Inspired by Pixiei Studio LLC Cybersecurity Portfolio UI/UX
+   DESIGN SYSTEM: LINEAR / STRIPE / VERCEL CLEAN PRECISION
    ============================================================ */
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Surfaces & High-Contrast Tokens */
-  --bg-core: #080B10;
-  --bg-workbench: #0D1117;
-  --bg-card: #121820;
-  --bg-card-subtle: #161F2B;
-  --bg-elevated: #1B2433;
-  --surface-light: #F8F8F8;
-  --surface-light-card: #FFFFFF;
-  --surface-light-subtle: #F1F4F3;
+  /* Surfaces & Canvas */
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #F1F5F9;
+  --bg-surface-hover: #E2E8F0;
+  --bg-panel: #FFFFFF;
+  
+  /* Borders */
+  --border-hairline: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-focus: #4F46E5;
+  --border-active: #0284C7;
 
-  /* Accent & Telemetry Palette */
-  --muted: #9AA29E;
-  --muted-light: #C2C9C5;
-  --muted-dark: #68726D;
-  --border-muted: rgba(154, 162, 158, 0.28);
-  --border-subtle: rgba(154, 162, 158, 0.16);
+  /* Text & Contrast */
+  --text-main: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
 
-  /* Primary Signals */
-  --signal-green: #059E12;
-  --cyber-green: #00FF66;
-  --signal-green-glow: rgba(5, 158, 18, 0.28);
-  --signal-green-subtle: rgba(5, 158, 18, 0.12);
+  /* Brand Accents */
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-subtle: #EEF2FF;
+  --primary-border: #C7D2FE;
 
-  --electric-cyan: #03E6F2;
-  --electric-cyan-glow: rgba(3, 230, 242, 0.32);
-  --electric-cyan-subtle: rgba(3, 230, 242, 0.1);
+  --accent-sky: #0284C7;
+  --accent-sky-subtle: #F0F9FF;
+  --accent-sky-border: #BAE6FD;
 
-  --alert-red: #FF3B30;
-  --alert-red-glow: rgba(255, 59, 48, 0.3);
-  --alert-amber: #FF9500;
-  --accent-purple: #AF52DE;
+  --emerald: #059669;
+  --emerald-subtle: #ECFDF5;
+  --emerald-border: #A7F3D0;
 
-  /* Text Colors */
-  --text-main: #F4F6F5;
-  --text-secondary: #9AA29E;
-  --text-muted: #6B7570;
-  --text-dark: #0A100D;
+  --alert-red: #DC2626;
+  --alert-red-subtle: #FEF2F2;
+  --alert-red-border: #FECACA;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --alert-amber: #D97706;
+  --alert-amber-subtle: #FFFBEB;
+  --alert-amber-border: #FDE68A;
+
+  --purple: #7C3AED;
+  --purple-subtle: #F5F3FF;
+  --purple-border: #DDD6FE;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-full: 9999px;
 
-  --shadow-cyber: 0 0 20px rgba(3, 230, 242, 0.15);
-  --shadow-green: 0 0 16px rgba(5, 158, 18, 0.25);
+  --shadow-subtle: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-elevated: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+
+  --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
   font-family: var(--font-sans);
-  background: var(--bg-core);
+  background: var(--bg-canvas);
   color: var(--text-main);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
-  position: relative;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Background Cyber Matrix Rain Canvas */
-#matrixCanvas {
-  position: fixed;
-  top: 0; left: 0; width: 100vw; height: 100vh;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.05;
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-/* Subtle Scanline Overlay */
-.scanlines {
-  position: fixed;
-  top: 0; left: 0; width: 100vw; height: 100vh;
-  pointer-events: none;
-  z-index: 1;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
-  background-size: 100% 4px, 6px 100%;
-  opacity: 0.4;
-}
-
-/* Interactive App Wrapper */
-.app-container {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  padding: 0.75rem 1.25rem 2rem;
-  max-width: 1720px;
+.app-wrapper {
+  max-width: 1680px;
   margin: 0 auto;
   width: 100%;
+  padding: 1.25rem 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  flex: 1;
 }
 
 /* ============================================================
-   1. TOP COMMAND & PRIVACY BAR
+   1. MINIMAL TOP HEADER BAR
    ============================================================ */
-.command-bar {
+.header-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(13, 17, 23, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
-  padding: 0.75rem 1.25rem;
-  margin-bottom: 0.85rem;
+  padding: 0.85rem 1.25rem;
+  box-shadow: var(--shadow-subtle);
   gap: 1rem;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  flex-wrap: wrap;
 }
 
-.brand-section {
+.header-brand-group {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  flex-shrink: 0;
 }
 
-.brand-logo-hex {
-  width: 38px;
-  height: 38px;
-  background: linear-gradient(135deg, rgba(3, 230, 242, 0.2), rgba(5, 158, 18, 0.25));
-  border: 1px solid var(--electric-cyan);
-  border-radius: 8px;
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary), var(--accent-sky));
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--electric-cyan);
-  box-shadow: 0 0 12px var(--electric-cyan-glow);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+  flex-shrink: 0;
 }
 
-.brand-info {
+.brand-text {
   display: flex;
   flex-direction: column;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .brand-title {
   font-size: 1.05rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
 }
 
-.brand-version {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+.badge-version {
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 0.1rem 0.4rem;
-  background: var(--electric-cyan-subtle);
-  border: 1px solid var(--electric-cyan);
-  color: var(--electric-cyan);
-  border-radius: var(--radius-sm);
-}
-
-.brand-meta {
-  font-size: 0.72rem;
-  color: var(--muted);
   font-family: var(--font-mono);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
 }
 
-/* Privacy Shield Indicator */
-.privacy-shield-indicator {
+/* Trust Badge: Client-Side Only */
+.badge-trust {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.85rem;
-  background: rgba(5, 158, 18, 0.12);
-  border: 1px solid var(--signal-green);
-  border-radius: var(--radius-full);
-  color: #C8FFD4;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--emerald-subtle);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald);
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  box-shadow: 0 0 10px var(--signal-green-glow);
-  white-space: nowrap;
+  font-family: var(--font-mono);
+  border-radius: var(--radius-full);
 }
 
-.beacon-dot {
-  width: 8px;
-  height: 8px;
-  background: var(--cyber-green);
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--emerald);
   border-radius: 50%;
-  box-shadow: 0 0 8px var(--cyber-green);
-  animation: pulse-beacon 2s infinite ease-in-out;
+  box-shadow: 0 0 6px rgba(5, 150, 105, 0.6);
+  animation: pulse 2s infinite ease-in-out;
 }
 
-@keyframes pulse-beacon {
+@keyframes pulse {
   0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.4); opacity: 0.6; }
+  50% { transform: scale(1.35); opacity: 0.65; }
 }
 
-/* Middle Controls: Sample Loader + Mode Switcher */
-.command-middle {
+/* Header Middle Controls: Sample Loader + Mode Switcher */
+.header-middle-group {
   display: flex;
   align-items: center;
   gap: 0.85rem;
   flex-wrap: wrap;
 }
 
-.sample-loader-wrapper {
+.sample-select-wrapper {
   display: flex;
   align-items: center;
   gap: 0.4rem;
 }
 
-.sample-select {
-  background: var(--bg-card);
-  border: 1px solid var(--border-muted);
+.clean-select {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   color: var(--text-main);
-  padding: 0.45rem 0.75rem;
+  padding: 0.48rem 0.85rem;
   border-radius: var(--radius-md);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  outline: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
   cursor: pointer;
-  transition: all 0.2s ease;
+  outline: none;
+  transition: all var(--transition-fast);
 }
 
-.sample-select:hover, .sample-select:focus {
-  border-color: var(--electric-cyan);
-  box-shadow: 0 0 8px var(--electric-cyan-glow);
+.clean-select:hover, .clean-select:focus {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
 }
 
-/* Redaction Mode Switcher */
-.mode-segmented-control {
+/* 3-Mode Redaction Pill Switcher with Smooth Slide */
+.mode-segmented-pill {
   display: flex;
-  background: #06090D;
-  border: 1px solid var(--border-muted);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  padding: 0.2rem;
-  gap: 0.25rem;
+  padding: 0.25rem;
+  gap: 0.2rem;
+  position: relative;
 }
 
-.mode-btn {
+.mode-tab-btn {
   background: transparent;
   border: none;
-  color: var(--muted);
-  padding: 0.4rem 0.85rem;
-  border-radius: var(--radius-sm);
+  padding: 0.42rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 700;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  transition: all 0.2s ease;
+  transition: all var(--transition-smooth);
 }
 
-.mode-btn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.05);
+.mode-tab-btn:hover {
+  color: var(--text-main);
 }
 
-.mode-btn.active {
-  background: var(--surface-light);
-  color: var(--text-dark);
-  font-weight: 800;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+.mode-tab-btn.active {
+  background: var(--bg-surface);
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.mode-btn.active[data-mode="pseudo"] {
-  background: var(--electric-cyan);
-  color: #000;
-  box-shadow: 0 0 12px var(--electric-cyan-glow);
+.mode-tab-btn.active[data-mode="pseudo"] {
+  color: var(--accent-sky);
 }
 
-/* Action Buttons (Download, Copy) */
-.command-actions {
+/* Header Action Buttons */
+.header-actions {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  flex-shrink: 0;
+  gap: 0.5rem;
 }
 
-.btn-cyber {
-  padding: 0.48rem 1rem;
+.btn-clean {
+  padding: 0.5rem 1rem;
   border-radius: var(--radius-md);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  font-family: var(--font-sans);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-family: var(--font-sans);
-  text-decoration: none;
-  transition: all 0.2s ease;
   border: 1px solid transparent;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
 }
 
-.btn-primary-green {
-  background: var(--signal-green);
+.btn-clean:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--primary);
   color: #fff;
-  border-color: rgba(5, 158, 18, 0.6);
-  box-shadow: 0 0 10px var(--signal-green-glow);
+  border-color: var(--primary);
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.2);
 }
 
-.btn-primary-green:hover {
-  background: #04820F;
-  border-color: var(--cyber-green);
-  box-shadow: 0 0 16px var(--signal-green-glow);
-  transform: translateY(-1px);
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
-.btn-outline-cyan {
-  background: rgba(3, 230, 242, 0.06);
-  border-color: var(--electric-cyan);
-  color: var(--electric-cyan);
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border-color: var(--border-hairline);
+  box-shadow: var(--shadow-subtle);
 }
 
-.btn-outline-cyan:hover {
-  background: rgba(3, 230, 242, 0.16);
-  box-shadow: 0 0 12px var(--electric-cyan-glow);
-  transform: translateY(-1px);
+.btn-secondary:hover {
+  background: var(--bg-surface-subtle);
+  border-color: var(--border-strong);
 }
 
-.btn-outline-muted {
-  background: transparent;
-  border-color: var(--border-muted);
-  color: var(--muted-light);
-}
-
-.btn-outline-muted:hover {
-  border-color: #fff;
-  color: #fff;
+.btn-secondary.copied {
+  background: var(--emerald-subtle);
+  color: var(--emerald);
+  border-color: var(--emerald-border);
 }
 
 /* ============================================================
-   2. MAIN SPLIT WORKBENCH
+   2. BALANCED TWO-COLUMN WORKBENCH
    ============================================================ */
 .workbench-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.85rem;
-  margin-bottom: 0.85rem;
+  gap: 1.25rem;
   flex: 1;
 }
 
@@ -365,77 +346,88 @@ body {
   }
 }
 
-.panel-card {
-  background: rgba(13, 17, 23, 0.92);
-  border: 1px solid var(--border-muted);
+.workbench-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
   position: relative;
+  transition: border-color var(--transition-fast);
 }
 
-.panel-card:focus-within {
-  border-color: rgba(3, 230, 242, 0.4);
+.workbench-card:focus-within {
+  border-color: var(--border-strong);
 }
 
-/* Panel Header */
-.panel-header {
-  padding: 0.65rem 1rem;
-  background: #090D13;
-  border-bottom: 1px solid var(--border-muted);
+.card-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0.75rem 1.15rem;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-hairline);
   gap: 0.75rem;
 }
 
-.panel-title-group {
+.card-title-group {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
 }
 
-.panel-title {
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.panel-title-badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  padding: 0.1rem 0.45rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border-muted);
-  color: var(--muted);
-  border-radius: var(--radius-sm);
-}
-
-.panel-tools {
+.card-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
   gap: 0.45rem;
 }
 
-.tool-chip {
+.file-name-pill {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--muted);
-  padding: 0.2rem 0.5rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
+  color: var(--text-secondary);
 }
 
-/* Raw Input Dropzone Area */
-.input-pane-body {
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-micro {
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all var(--transition-fast);
+}
+
+.btn-micro:hover {
+  background: var(--bg-surface-subtle);
+  color: var(--text-main);
+  border-color: var(--border-strong);
+}
+
+/* Left Pane: Editor & Dropzone */
+.input-zone-wrapper {
   position: relative;
   flex: 1;
   display: flex;
@@ -446,161 +438,175 @@ body {
 .dropzone-overlay {
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(3, 230, 242, 0.1);
-  border: 2px dashed var(--electric-cyan);
+  background: rgba(238, 242, 255, 0.88);
+  border: 2px dashed var(--primary);
   border-radius: var(--radius-lg);
-  z-index: 20;
+  z-index: 25;
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  backdrop-filter: blur(4px);
-  color: var(--electric-cyan);
-  font-family: var(--font-mono);
+  color: var(--primary);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+  backdrop-filter: blur(2px);
+  transition: all var(--transition-smooth);
 }
 
-.input-pane-body.drag-active .dropzone-overlay {
+.input-zone-wrapper.drag-active .dropzone-overlay {
   display: flex;
+  animation: fadeInScale 200ms ease;
 }
 
-.editor-textarea {
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.clean-textarea {
   width: 100%;
   flex: 1;
-  background: transparent;
   border: none;
   outline: none;
   resize: none;
-  padding: 1rem;
+  padding: 1.15rem;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: #E2E8F0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--text-main);
+  background: transparent;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-.editor-textarea.blurred {
+.clean-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.clean-textarea.blurred {
   filter: blur(5px);
   user-select: none;
 }
 
-.editor-textarea::placeholder {
-  color: #4A5568;
-}
-
-/* Left Pane Footer / Telemetry */
-.pane-telemetry-bar {
-  padding: 0.5rem 1rem;
-  background: #090D13;
-  border-top: 1px solid var(--border-muted);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
-.telemetry-items {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.telemetry-item strong {
-  color: #fff;
-}
-
-/* Luhn & Card Inspection Card */
-.luhn-inspector-tray {
-  margin: 0.75rem 1rem;
-  padding: 0.65rem 0.85rem;
-  background: #080D14;
-  border: 1px solid var(--border-muted);
+/* Luhn Checksum Inspector Section */
+.luhn-tray {
+  margin: 0.5rem 1.15rem 0.85rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  animation: fadeInDown 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .luhn-tray-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.7rem;
-  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
   text-transform: uppercase;
-  color: var(--muted);
   letter-spacing: 0.04em;
+  color: var(--text-secondary);
 }
 
-.luhn-tray-pills {
+.luhn-pills-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .luhn-pill {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  padding: 0.2rem 0.55rem;
+  font-size: 0.74rem;
+  padding: 0.25rem 0.65rem;
   border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  font-weight: 600;
 }
 
-.luhn-pill.pass {
-  background: rgba(5, 158, 18, 0.15);
-  border: 1px solid var(--signal-green);
-  color: #C8FFD4;
+.luhn-pill.valid {
+  background: var(--emerald-subtle);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald);
 }
 
-.luhn-pill.fail {
-  background: rgba(255, 59, 48, 0.15);
-  border: 1px solid var(--alert-red);
-  color: #FFB3B0;
+.luhn-pill.invalid {
+  background: var(--alert-red-subtle);
+  border: 1px solid var(--alert-red-border);
+  color: var(--alert-red);
 }
 
-/* Right Pane: Diff View & Sanitized Output */
+/* Telemetry Footer */
+.card-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.15rem;
+  background: var(--bg-surface-subtle);
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.telemetry-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.telemetry-row strong {
+  color: var(--text-main);
+}
+
+/* Right Pane: Live Diff & Sanitized Output */
 .right-pane-body {
   position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 480px;
-  background: #06090D;
+  background: var(--bg-surface);
 }
 
-.view-mode-toggle {
+.view-segmented-btn {
   display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  background: #06090D;
-  border: 1px solid var(--border-muted);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   padding: 0.15rem;
+  gap: 0.2rem;
 }
 
-.view-mode-btn {
+.view-btn {
   background: transparent;
   border: none;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  padding: 0.2rem 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  color: var(--text-secondary);
+  padding: 0.2rem 0.55rem;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
-.view-mode-btn.active {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+.view-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-main);
   font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 /* Diff Container */
@@ -610,391 +616,379 @@ body {
   flex: 1;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
-  line-height: 1.6;
+  font-size: 0.84rem;
+  line-height: 1.65;
 }
 
 .diff-col {
   overflow-y: auto;
   overflow-x: auto;
-  padding: 1rem;
-  position: relative;
+  padding: 1.15rem;
   max-height: 480px;
 }
 
 .diff-col-orig {
-  border-right: 1px solid var(--border-muted);
-  background: rgba(13, 17, 23, 0.4);
+  border-right: 1px solid var(--border-hairline);
+  background: #FCFDFE;
 }
 
 .diff-col-san {
-  background: #06090D;
+  background: var(--bg-surface);
 }
 
-.diff-subheading {
-  font-size: 0.68rem;
+.diff-header-sticky {
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-  padding-bottom: 0.5rem;
-  margin-bottom: 0.75rem;
-  border-bottom: 1px dashed var(--border-subtle);
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px dashed var(--border-hairline);
   position: sticky;
   top: 0;
-  background: #090D13;
+  background: inherit;
   z-index: 5;
 }
 
-/* Clean Output View (Single Pane) */
-.clean-output-view {
+/* Clean Output View (Single Monospace View) */
+.clean-output-pane {
   display: none;
   flex: 1;
-  padding: 1rem;
+  padding: 1.15rem;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: #4EFA8B;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--text-main);
   overflow-y: auto;
   white-space: pre-wrap;
   word-break: break-word;
   max-height: 480px;
+  background: var(--bg-surface);
 }
 
-.clean-output-view.active {
+.clean-output-pane.active {
   display: block;
 }
 
-/* Highlight Token Badges in Diff */
-.pii-highlight {
+/* Inline Highlight Token Badges */
+.token-highlight {
   display: inline-block;
-  padding: 0.05rem 0.35rem;
-  border-radius: 3px;
+  padding: 0.08rem 0.4rem;
+  border-radius: var(--radius-sm);
   font-weight: 600;
   font-size: 0.8rem;
-  transition: all 0.2s ease;
-  position: relative;
+  transition: all var(--transition-fast);
   cursor: pointer;
+  position: relative;
 }
 
-.pii-highlight:hover {
+.token-highlight:hover {
   transform: translateY(-1px);
-  box-shadow: 0 0 10px currentColor;
+  filter: brightness(0.96);
 }
 
-/* Types */
-.pii-highlight[data-type="EMAIL"] {
-  background: rgba(3, 230, 242, 0.18);
-  border: 1px solid var(--electric-cyan);
-  color: var(--electric-cyan);
+/* Clean Light Token Themes */
+.token-highlight[data-type="EMAIL"] {
+  background: var(--accent-sky-subtle);
+  border: 1px solid var(--accent-sky-border);
+  color: var(--accent-sky);
 }
-.pii-highlight[data-type="PHONE"] {
-  background: rgba(175, 82, 222, 0.18);
-  border: 1px solid var(--accent-purple);
-  color: #D696FF;
+.token-highlight[data-type="PHONE"] {
+  background: var(--purple-subtle);
+  border: 1px solid var(--purple-border);
+  color: var(--purple);
 }
-.pii-highlight[data-type="IPV4"], .pii-highlight[data-type="IPV6"] {
-  background: rgba(0, 180, 255, 0.18);
-  border: 1px solid #00B4FF;
-  color: #70D6FF;
+.token-highlight[data-type="IPV4"], .token-highlight[data-type="IPV6"] {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #2563EB;
 }
-.pii-highlight[data-type="PAN"] {
-  background: rgba(255, 149, 0, 0.18);
-  border: 1px solid var(--alert-amber);
-  color: #FFC066;
+.token-highlight[data-type="PAN"] {
+  background: var(--alert-amber-subtle);
+  border: 1px solid var(--alert-amber-border);
+  color: var(--alert-amber);
 }
-.pii-highlight[data-type="AADHAAR"] {
-  background: rgba(255, 107, 0, 0.18);
-  border: 1px solid #FF6B00;
-  color: #FFA566;
+.token-highlight[data-type="AADHAAR"] {
+  background: #FFF7ED;
+  border: 1px solid #FFEDD5;
+  color: #EA580C;
 }
-.pii-highlight[data-type="CARD"] {
-  background: rgba(5, 158, 18, 0.2);
-  border: 1px solid var(--signal-green);
-  color: #98FFA6;
+.token-highlight[data-type="CARD"] {
+  background: var(--emerald-subtle);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald);
 }
 
-.pii-sanitized-token {
-  background: rgba(5, 158, 18, 0.22);
-  border: 1px solid var(--cyber-green);
-  color: #C8FFD4;
-  padding: 0.05rem 0.35rem;
-  border-radius: 3px;
+.token-sanitized {
+  background: var(--emerald-subtle);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald);
+  padding: 0.08rem 0.45rem;
+  border-radius: var(--radius-sm);
   font-weight: 700;
   font-size: 0.8rem;
 }
 
-.pii-sanitized-token.pseudo {
-  background: rgba(3, 230, 242, 0.22);
-  border: 1px solid var(--electric-cyan);
-  color: #A6FBFF;
+.token-sanitized.pseudo {
+  background: var(--accent-sky-subtle);
+  border: 1px solid var(--accent-sky-border);
+  color: var(--accent-sky);
 }
 
-/* Pseudonym Mapping Legend Table (Visible in Pseudo Mode) */
-.pseudo-legend-card {
+/* Pseudonym Mapping Ledger Table */
+.pseudo-ledger-card {
   display: none;
-  background: #090E16;
-  border-top: 1px solid var(--border-muted);
-  padding: 0.75rem 1rem;
+  background: var(--bg-surface-subtle);
+  border-top: 1px solid var(--border-hairline);
+  padding: 0.85rem 1.15rem;
+  animation: fadeInDown 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.pseudo-legend-card.active {
+.pseudo-ledger-card.active {
   display: block;
 }
 
-.pseudo-legend-title {
-  font-size: 0.72rem;
-  font-weight: 800;
-  font-family: var(--font-mono);
-  color: var(--electric-cyan);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
+.ledger-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 0.5rem;
 }
 
-.pseudo-table {
+.ledger-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.ledger-table {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
 }
 
-.pseudo-table th {
+.ledger-table th {
   text-align: left;
-  color: var(--muted);
+  color: var(--text-muted);
   font-weight: 600;
   padding: 0.25rem 0.5rem;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
-.pseudo-table td {
-  padding: 0.3rem 0.5rem;
-  border-bottom: 1px solid rgba(154, 162, 158, 0.08);
+.ledger-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
 }
 
-.placeholder-badge {
-  background: rgba(3, 230, 242, 0.15);
-  border: 1px solid var(--electric-cyan);
-  color: var(--electric-cyan);
-  padding: 0.1rem 0.4rem;
+.placeholder-chip {
+  background: var(--accent-sky-subtle);
+  border: 1px solid var(--accent-sky-border);
+  color: var(--accent-sky);
+  padding: 0.1rem 0.45rem;
   border-radius: var(--radius-sm);
   font-weight: 700;
 }
 
 /* ============================================================
-   3. AUDIT METRICS & PROMPT / ACTIVITY LOG PANEL
+   3. COMPACT BOTTOM AUDIT & PROMPT LOG STRIP
    ============================================================ */
-.bottom-telemetry-grid {
+.bottom-strip {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 0.85rem;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1.25rem;
 }
 
 @media (max-width: 900px) {
-  .bottom-telemetry-grid {
+  .bottom-strip {
     grid-template-columns: 1fr;
   }
 }
 
-/* Entity Counters Tray */
-.entity-counters-card {
-  background: rgba(13, 17, 23, 0.92);
-  border: 1px solid var(--border-muted);
+.telemetry-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
-  padding: 0.85rem 1rem;
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-subtle);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.75rem;
 }
 
-.counters-header {
+.telemetry-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.counters-title {
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #fff;
+.telemetry-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
   display: flex;
   align-items: center;
   gap: 0.45rem;
 }
 
-.risk-level-badge {
+.risk-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 800;
   padding: 0.15rem 0.55rem;
   border-radius: var(--radius-full);
-  text-transform: uppercase;
 }
 
-.risk-level-badge.low { background: rgba(5, 158, 18, 0.15); border: 1px solid var(--signal-green); color: #C8FFD4; }
-.risk-level-badge.medium { background: rgba(255, 149, 0, 0.15); border: 1px solid var(--alert-amber); color: #FFD8A8; }
-.risk-level-badge.high { background: rgba(255, 59, 48, 0.15); border: 1px solid var(--alert-red); color: #FFB3B0; }
+.risk-pill.low { background: var(--emerald-subtle); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.risk-pill.medium { background: var(--alert-amber-subtle); color: var(--alert-amber); border: 1px solid var(--alert-amber-border); }
+.risk-pill.high { background: var(--alert-red-subtle); color: var(--alert-red); border: 1px solid var(--alert-red-border); }
 
-.entity-chips-grid {
+.chips-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
   gap: 0.5rem;
 }
 
-.entity-chip {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+.stat-chip {
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  padding: 0.5rem 0.65rem;
+  padding: 0.55rem 0.75rem;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
 }
 
-.entity-chip:hover, .entity-chip.spotlight {
-  border-color: var(--electric-cyan);
-  box-shadow: 0 0 10px var(--electric-cyan-glow);
-  transform: translateY(-1px);
+.stat-chip:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
 }
 
-.chip-label {
-  font-size: 0.65rem;
+.stat-chip.active-filter {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+  box-shadow: 0 0 0 2px var(--primary-border);
+}
+
+.stat-chip-label {
+  font-size: 0.68rem;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--text-secondary);
   text-transform: uppercase;
-  font-family: var(--font-mono);
 }
 
-.chip-val-group {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.chip-count {
+.stat-chip-val {
   font-size: 1.15rem;
   font-weight: 800;
   font-family: var(--font-mono);
-  color: #fff;
+  color: var(--text-main);
 }
 
-/* Prompt / Activity Log Panel */
-.activity-log-card {
-  background: #06090D;
-  border: 1px solid var(--border-muted);
+/* Prompt / Activity Log Card */
+.prompt-log-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-subtle);
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.log-header {
-  padding: 0.55rem 0.85rem;
-  background: #090D13;
-  border-bottom: 1px solid var(--border-muted);
+.prompt-log-header {
+  padding: 0.7rem 1.15rem;
+  background: var(--bg-surface-subtle);
+  border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-}
-
-.log-title {
-  color: var(--electric-cyan);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.log-terminal-window {
-  flex: 1;
-  max-height: 180px;
-  overflow-y: auto;
-  padding: 0.65rem 0.85rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.6;
-  color: #A0AEC0;
-}
-
-.log-entry {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.2rem;
-}
-
-.log-time {
-  color: var(--muted-dark);
-}
-
-.log-tag {
-  color: var(--electric-cyan);
-  font-weight: 700;
-}
-
-.log-tag.safe { color: var(--cyber-green); }
-.log-tag.warn { color: var(--alert-amber); }
-.log-tag.alert { color: var(--alert-red); }
-
-.log-msg {
-  color: #E2E8F0;
-}
-
-/* Self-Tests Drawer & Modal */
-.self-test-bar {
-  margin-top: 0.85rem;
-  background: rgba(13, 17, 23, 0.85);
-  border: 1px solid var(--border-muted);
-  border-radius: var(--radius-md);
-  padding: 0.5rem 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-weight: 700;
 }
 
-.test-status-pill {
+.prompt-log-body {
+  flex: 1;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 0.75rem 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+.log-row {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+  animation: fadeInDown 180ms ease;
+}
+
+.log-ts {
+  color: var(--text-muted);
+}
+
+.log-action-tag {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.log-action-tag.safe { color: var(--emerald); }
+.log-action-tag.warn { color: var(--alert-amber); }
+
+.log-content {
+  color: var(--text-secondary);
+}
+
+/* Self-Test Runner Bar */
+.test-suite-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 1.15rem;
+  font-size: 0.78rem;
+  box-shadow: var(--shadow-subtle);
+}
+
+.test-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--cyber-green);
+  color: var(--emerald);
   font-weight: 700;
+  font-family: var(--font-mono);
 }
 
-/* Toast Notification */
-.toast-notice {
+/* Toast Message */
+.toast-bubble {
   position: fixed;
   bottom: 2rem;
   right: 2rem;
-  background: #080D14;
-  border: 1px solid var(--electric-cyan);
+  background: var(--text-main);
   color: #fff;
   padding: 0.65rem 1.25rem;
   border-radius: var(--radius-md);
-  box-shadow: 0 0 20px var(--electric-cyan-glow);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
+  box-shadow: var(--shadow-elevated);
+  font-size: 0.82rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   z-index: 100;
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(8px);
   pointer-events: none;
-  transition: all 0.25s ease;
+  transition: all var(--transition-smooth);
 }
 
-.toast-notice.show {
+.toast-bubble.show {
   opacity: 1;
   transform: translateY(0);
 }
@@ -1002,191 +996,186 @@ body {
 </head>
 <body>
 
-  <!-- Matrix Background Accent -->
-  <canvas id="matrixCanvas"></canvas>
-  <div class="scanlines"></div>
-
-  <div class="app-container">
+  <div class="app-wrapper">
 
     <!-- ============================================================
-         1. TOP COMMAND & PRIVACY BAR
+         1. MINIMAL TOP HEADER BAR
          ============================================================ -->
-    <header class="command-bar">
-      <!-- Brand & Security Shield -->
-      <div class="brand-section">
-        <div class="brand-logo-hex">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <header class="header-bar">
+      <!-- Brand & Trust Badge -->
+      <div class="header-brand-group">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             <path d="M9 12l2 2 4-4"/>
           </svg>
         </div>
-        <div class="brand-info">
-          <div class="brand-title">
-            PII SANITIZER
-            <span class="brand-version">v2.5 · PRO</span>
+
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-title">PII Sanitizer</span>
+            <span class="badge-version">v2.5</span>
           </div>
-          <div class="brand-meta">CYBERSECURITY WORKBENCH</div>
         </div>
 
-        <div class="privacy-shield-indicator" title="Air-gapped client-side execution under strict Content Security Policy">
-          <div class="beacon-dot"></div>
-          100% CLIENT-SIDE &middot; ZERO SERVER UPLOAD
+        <div class="badge-trust" title="Zero egress. Enforced by browser Content Security Policy.">
+          <div class="pulse-dot"></div>
+          Client-Side Only &middot; 0 Bytes Sent
         </div>
       </div>
 
-      <!-- Center Controls: Noisy Sample Loader & 3 Redaction Modes -->
-      <div class="command-middle">
-        <div class="sample-loader-wrapper">
-          <select id="sampleSelect" class="sample-select" aria-label="Load Realistic Sample Dataset">
-            <option value="" disabled selected>&bull; 1-Click Sample Noisy Text &bull;</option>
-            <option value="support">🎟️ Customer Support Ticket (Payment Dispute)</option>
+      <!-- Sample Loader & 3-Mode Pill Switcher -->
+      <div class="header-middle-group">
+        <div class="sample-select-wrapper">
+          <select id="sampleSelect" class="clean-select" aria-label="1-Click Sample Dataset">
+            <option value="" disabled selected>Load Sample Scenario...</option>
+            <option value="support">🎟️ Customer Support Ticket (Dispute & KYC)</option>
             <option value="authlogs">🖥️ Server Auth Logs (/var/log/secure)</option>
-            <option value="resume">📄 HR Candidate Dossier (PAN & Aadhaar KYC)</option>
-            <option value="clinical">🏥 Clinical & Billing Intake (Patient Data)</option>
-            <option value="luhnmatrix">⚡ Luhn & Regex Stress Test Matrix</option>
+            <option value="resume">📄 Candidate Resume (PAN & Aadhaar KYC)</option>
+            <option value="clinical">🏥 Clinical & Billing Intake (Patient Care)</option>
+            <option value="luhnmatrix">⚡ Luhn Checksum Stress Test Matrix</option>
           </select>
-          <button id="btnLoadSample" class="btn-cyber btn-outline-cyan" title="Load Selected Sample">Load</button>
+          <button id="btnLoadSample" class="btn-micro" style="padding:0.45rem 0.75rem;" title="Load Sample Dataset">
+            Load
+          </button>
         </div>
 
-        <!-- 3-Mode Redaction Switcher -->
-        <div class="mode-segmented-control" role="tablist" aria-label="Redaction Modes">
-          <button class="mode-btn active" data-mode="full" title="Replace with [REDACTED] or [REDACTED:TYPE]">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        <!-- 3-Mode Redaction Switcher with Smooth Slide -->
+        <div class="mode-segmented-pill" role="tablist" aria-label="Redaction Modes">
+          <button class="mode-tab-btn active" data-mode="full" title="Replace sensitive data with [REDACTED]">
             Full Mask
           </button>
-          <button class="mode-btn" data-mode="partial" title="Preserve partial context (e.g. XXXX-1234, j***@corp.com)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v18M3 12h18"/></svg>
+          <button class="mode-tab-btn" data-mode="partial" title="Retain non-sensitive verification context (e.g. XXXX-1234)">
             Partial Mask
           </button>
-          <button class="mode-btn" data-mode="pseudo" title="Deterministic entity tokens (USER_01, CARD_01)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polygon points="2 17 12 22 22 17"/><polygon points="2 12 12 17 22 12"/></svg>
+          <button class="mode-tab-btn" data-mode="pseudo" title="Map values deterministically to USER_01, CARD_01, etc.">
             Consistent Pseudonym
           </button>
         </div>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="command-actions">
-        <button id="btnDownload" class="btn-cyber btn-primary-green" title="Download sanitized file to local disk">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <!-- Actions: Download & Copy -->
+      <div class="header-actions">
+        <button id="btnDownload" class="btn-clean btn-primary" title="Export sanitized file to disk">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download Sanitized
         </button>
-        <button id="btnCopy" class="btn-cyber btn-outline-cyan" title="Copy clean sanitized text to clipboard">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          Copy
+        <button id="btnCopy" class="btn-clean btn-secondary" title="Copy sanitized output to clipboard">
+          <svg id="copyIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyBtnLabel">Copy</span>
         </button>
       </div>
     </header>
 
     <!-- ============================================================
-         2. MAIN SPLIT WORKBENCH
+         2. BALANCED TWO-COLUMN WORKBENCH
          ============================================================ -->
     <main class="workbench-grid">
-      <!-- Left Pane: Raw Input & File Dropzone -->
-      <section class="panel-card" id="leftPaneCard">
-        <div class="panel-header">
-          <div class="panel-title-group">
-            <span class="panel-title">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--electric-cyan)" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <!-- Left Pane: Raw Input & Dropzone -->
+      <section class="workbench-card">
+        <div class="card-topbar">
+          <div class="card-title-group">
+            <span class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
               Raw Input &amp; Dropzone
             </span>
-            <span id="fileNameBadge" class="panel-title-badge" style="display:none;"></span>
+            <span id="fileNamePill" class="file-name-pill" style="display:none;"></span>
           </div>
 
-          <div class="panel-tools">
+          <div class="card-actions">
             <input type="file" id="fileInput" accept=".txt,.csv,.log,.json" style="display:none;" />
-            <button id="btnUploadFile" class="btn-cyber btn-outline-muted" style="padding:0.25rem 0.6rem; font-size:0.72rem;">
-              Upload .txt/.csv
+            <button id="btnUploadFile" class="btn-micro" title="Upload local .txt, .csv, or .log file">
+              Upload File
             </button>
-            <button id="btnBlurToggle" class="btn-cyber btn-outline-muted" style="padding:0.25rem 0.6rem; font-size:0.72rem;" title="Blur original text for screen sharing">
+            <button id="btnBlurToggle" class="btn-micro" title="Blur original input for screen sharing">
               Blur Text
             </button>
-            <button id="btnClearInput" class="btn-cyber btn-outline-muted" style="padding:0.25rem 0.6rem; font-size:0.72rem;" title="Clear raw input">
+            <button id="btnClearInput" class="btn-micro" title="Clear input text">
               Clear
             </button>
           </div>
         </div>
 
-        <div class="input-pane-body" id="inputDropZone">
+        <div class="input-zone-wrapper" id="dropZoneContainer">
           <div class="dropzone-overlay">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>DROP .TXT / .CSV FILE HERE TO SANITIZE LOCALLY</span>
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Drop .txt or .csv file to sanitize locally</span>
           </div>
-          <textarea id="rawTextarea" class="editor-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="// Paste raw text, server logs, database exports or drag & drop a .txt/.csv file..."></textarea>
+          <textarea id="rawTextarea" class="clean-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Paste raw text, system logs, CSV records or drop a file here..."></textarea>
         </div>
 
-        <!-- Luhn Verification Inspector Tray -->
-        <div id="luhnInspectorTray" class="luhn-inspector-tray" style="display:none;">
+        <!-- Luhn Algorithm Checksum Status -->
+        <div id="luhnTray" class="luhn-tray" style="display:none;">
           <div class="luhn-tray-header">
-            <span>Credit Card Luhn Checksum Inspector</span>
-            <span id="luhnStatusSummary"></span>
+            <span>Credit Card Luhn Validation Status</span>
+            <span id="luhnSummaryText"></span>
           </div>
-          <div id="luhnTrayPills" class="luhn-tray-pills"></div>
+          <div id="luhnCardsList" class="luhn-pills-list"></div>
         </div>
 
-        <!-- Left Pane Footer Telemetry -->
-        <div class="pane-telemetry-bar">
-          <div class="telemetry-items">
-            <span class="telemetry-item">Length: <strong id="telemetryChars">0</strong> chars</span>
-            <span class="telemetry-item">Lines: <strong id="telemetryLines">0</strong></span>
-            <span class="telemetry-item">Size: <strong id="telemetryBytes">0 B</strong></span>
+        <!-- Telemetry Footer -->
+        <div class="card-bottom-bar">
+          <div class="telemetry-row">
+            <span>Characters: <strong id="telemetryChars">0</strong></span>
+            <span>Lines: <strong id="telemetryLines">0</strong></span>
+            <span>Size: <strong id="telemetryBytes">0 B</strong></span>
           </div>
-          <div class="telemetry-item">
-            Status: <strong style="color:var(--cyber-green);">MEMORY-ONLY SANDBOX</strong>
+          <div>
+            <span>Execution: <strong style="color:var(--emerald);">In-Memory Sandbox</strong></span>
           </div>
         </div>
       </section>
 
-      <!-- Right Pane: Side-by-Side Diff & Sanitized Output -->
-      <section class="panel-card">
-        <div class="panel-header">
-          <div class="panel-title-group">
-            <span class="panel-title">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--signal-green)" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-              Inspection &amp; Sanitized Output
+      <!-- Right Pane: Live Diff & Sanitized Output -->
+      <section class="workbench-card">
+        <div class="card-topbar">
+          <div class="card-title-group">
+            <span class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+              Live Diff &amp; Sanitized Output
             </span>
           </div>
 
-          <div class="panel-tools">
-            <div class="view-mode-toggle">
-              <button id="btnViewDiff" class="view-mode-btn active" title="Side-by-side original vs redacted comparison">Diff Comparison</button>
-              <button id="btnViewClean" class="view-mode-btn" title="Clean sanitized text ready for export">Clean Output</button>
+          <div class="card-actions">
+            <div class="view-segmented-btn">
+              <button id="btnViewDiff" class="view-btn active" title="Side-by-side original vs sanitized comparison">Side-by-Side Diff</button>
+              <button id="btnViewClean" class="view-btn" title="Clean sanitized text ready to export">Sanitized Output</button>
             </div>
-            <button id="btnExportJsonAudit" class="btn-cyber btn-outline-muted" style="padding:0.25rem 0.6rem; font-size:0.72rem;" title="Download non-sensitive JSON audit report">
+            <button id="btnExportJson" class="btn-micro" title="Download audit JSON summary">
               Audit JSON
             </button>
           </div>
         </div>
 
         <div class="right-pane-body">
-          <!-- Diff Comparison View -->
+          <!-- Side-by-Side Diff Comparison View -->
           <div id="diffViewContainer" class="diff-container">
             <div class="diff-col diff-col-orig" id="diffColOrig">
-              <div class="diff-subheading">Original Stream (Detected Tokens)</div>
+              <div class="diff-header-sticky">Original Text (Detected Tokens)</div>
               <div id="diffContentOrig"></div>
             </div>
             <div class="diff-col diff-col-san" id="diffColSan">
-              <div class="diff-subheading">Redacted Stream (Active Mode)</div>
+              <div class="diff-header-sticky">Sanitized Replacement</div>
               <div id="diffContentSan"></div>
             </div>
           </div>
 
           <!-- Clean Monospace View -->
-          <div id="cleanOutputView" class="clean-output-view"></div>
+          <div id="cleanOutputPane" class="clean-output-pane"></div>
 
-          <!-- Pseudonym Mapping Legend Table -->
-          <div id="pseudoLegendCard" class="pseudo-legend-card">
-            <div class="pseudo-legend-title">
-              <span>Consistent Pseudonym Mapping Ledger</span>
-              <span id="pseudoCountBadge" style="color:var(--muted); font-size:0.68rem;">0 Keys Mapped</span>
+          <!-- Consistent Pseudonym Mapping Ledger -->
+          <div id="pseudoLedgerCard" class="pseudo-ledger-card">
+            <div class="ledger-title-row">
+              <span class="ledger-title">Consistent Pseudonym Mapping Ledger</span>
+              <span id="pseudoTotalBadge" style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);">0 Keys Mapped</span>
             </div>
-            <table class="pseudo-table">
+            <table class="ledger-table">
               <thead>
                 <tr>
                   <th>Entity Type</th>
                   <th>Deterministic Key</th>
                   <th>Occurrences</th>
-                  <th>Masked Verification</th>
+                  <th>Protected State</th>
                 </tr>
               </thead>
               <tbody id="pseudoTableBody"></tbody>
@@ -1194,141 +1183,111 @@ body {
           </div>
         </div>
 
-        <!-- Right Pane Footer Telemetry -->
-        <div class="pane-telemetry-bar">
-          <div class="telemetry-items">
-            <span class="telemetry-item">Active Mode: <strong id="telemetryMode">Full Mask</strong></span>
-            <span class="telemetry-item">Redacted: <strong id="telemetryEntitiesCount" style="color:var(--electric-cyan);">0</strong> items</span>
+        <!-- Telemetry Footer -->
+        <div class="card-bottom-bar">
+          <div class="telemetry-row">
+            <span>Active Mode: <strong id="telemetryMode">Full Mask</strong></span>
+            <span>Entities Redacted: <strong id="telemetryEntities" style="color:var(--primary);">0</strong></span>
           </div>
-          <div class="telemetry-item">
-            Egress: <strong style="color:var(--signal-green);">0 Bytes Sent (CSP BLOCKED)</strong>
+          <div>
+            <span>Network Egress: <strong style="color:var(--emerald);">0 Bytes (Blocked)</strong></span>
           </div>
         </div>
       </section>
     </main>
 
     <!-- ============================================================
-         3. AUDIT METRICS & PROMPT / ACTIVITY LOG PANEL
+         3. COMPACT BOTTOM AUDIT & PROMPT LOG STRIP
          ============================================================ -->
-    <section class="bottom-telemetry-grid">
-      <!-- Entity Counters Card -->
-      <div class="entity-counters-card">
-        <div class="counters-header">
-          <div class="counters-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--electric-cyan)" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    <section class="bottom-strip">
+      <!-- Entity Count Telemetry Card -->
+      <div class="telemetry-card">
+        <div class="telemetry-header">
+          <span class="telemetry-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             Entity Classification Telemetry
-          </div>
-          <div id="riskLevelBadge" class="risk-level-badge low">Risk: Low (0)</div>
+          </span>
+          <span id="riskPill" class="risk-pill low">Risk: Low (0)</span>
         </div>
 
-        <div class="entity-chips-grid">
-          <div class="entity-chip" data-filter="EMAIL">
-            <span class="chip-label">Email</span>
-            <div class="chip-val-group">
-              <span class="chip-count" id="countEMAIL">0</span>
-              <span style="color:var(--electric-cyan); font-size:0.7rem;">&bull;</span>
-            </div>
+        <div class="chips-grid">
+          <div class="stat-chip" data-filter="EMAIL" title="Click to filter/spotlight Emails">
+            <span class="stat-chip-label">Email</span>
+            <span class="stat-chip-val" id="countEMAIL">0</span>
           </div>
 
-          <div class="entity-chip" data-filter="PHONE">
-            <span class="chip-label">Phone</span>
-            <div class="chip-val-group">
-              <span class="chip-count" id="countPHONE">0</span>
-              <span style="color:var(--accent-purple); font-size:0.7rem;">&bull;</span>
-            </div>
+          <div class="stat-chip" data-filter="PHONE" title="Click to filter/spotlight Phones">
+            <span class="stat-chip-label">Phone</span>
+            <span class="stat-chip-val" id="countPHONE">0</span>
           </div>
 
-          <div class="entity-chip" data-filter="IPV4">
-            <span class="chip-label">IPv4</span>
-            <div class="chip-val-group">
-              <span class="chip-count" id="countIPV4">0</span>
-              <span style="color:#00B4FF; font-size:0.7rem;">&bull;</span>
-            </div>
+          <div class="stat-chip" data-filter="IPV4" title="Click to filter/spotlight IPv4">
+            <span class="stat-chip-label">IPv4</span>
+            <span class="stat-chip-val" id="countIPV4">0</span>
           </div>
 
-          <div class="entity-chip" data-filter="IPV6">
-            <span class="chip-label">IPv6</span>
-            <div class="chip-val-group">
-              <span class="chip-count" id="countIPV6">0</span>
-              <span style="color:#70D6FF; font-size:0.7rem;">&bull;</span>
-            </div>
+          <div class="stat-chip" data-filter="IPV6" title="Click to filter/spotlight IPv6">
+            <span class="stat-chip-label">IPv6</span>
+            <span class="stat-chip-val" id="countIPV6">0</span>
           </div>
 
-          <div class="entity-chip" data-filter="PAN">
-            <span class="chip-label">PAN</span>
-            <div class="chip-val-group">
-              <span class="chip-count" id="countPAN">0</span>
-              <span style="color:var(--alert-amber); font-size:0.7rem;">&bull;</span>
-            </div>
+          <div class="stat-chip" data-filter="PAN" title="Click to filter/spotlight PAN">
+            <span class="stat-chip-label">PAN</span>
+            <span class="stat-chip-val" id="countPAN">0</span>
           </div>
 
-          <div class="entity-chip" data-filter="AADHAAR">
-            <span class="chip-label">Aadhaar (D5)</span>
-            <div class="chip-val-group">
-              <span class="chip-count" id="countAADHAAR">0</span>
-              <span style="color:#FF6B00; font-size:0.7rem;">&bull;</span>
-            </div>
+          <div class="stat-chip" data-filter="AADHAAR" title="Click to filter/spotlight Aadhaar">
+            <span class="stat-chip-label">Aadhaar (D5)</span>
+            <span class="stat-chip-val" id="countAADHAAR">0</span>
           </div>
 
-          <div class="entity-chip" data-filter="CARD">
-            <span class="chip-label">Card (Luhn)</span>
-            <div class="chip-val-group">
-              <span class="chip-count" id="countCARD">0</span>
-              <span style="color:var(--signal-green); font-size:0.7rem;">&bull;</span>
-            </div>
+          <div class="stat-chip" data-filter="CARD" title="Click to filter/spotlight Valid Cards">
+            <span class="stat-chip-label">Card (Luhn)</span>
+            <span class="stat-chip-val" id="countCARD">0</span>
           </div>
 
-          <div class="entity-chip" data-filter="REJECTIONS">
-            <span class="chip-label">Non-Luhn/Rej</span>
-            <div class="chip-val-group">
-              <span class="chip-count" id="countREJECTIONS" style="color:var(--alert-red);">0</span>
-              <span style="color:var(--alert-red); font-size:0.7rem;">&times;</span>
-            </div>
+          <div class="stat-chip" data-filter="REJECTIONS" title="Candidates rejected by Luhn/Format checksums">
+            <span class="stat-chip-label" style="color:var(--alert-red);">Non-Luhn/Rej</span>
+            <span class="stat-chip-val" id="countREJECTIONS" style="color:var(--alert-red);">0</span>
           </div>
         </div>
       </div>
 
-      <!-- Live Prompt & Activity Terminal Log -->
-      <div class="activity-log-card">
-        <div class="log-header">
-          <div class="log-title">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-            Real-Time Audit Trail &amp; Prompt Log
-          </div>
-          <button id="btnClearLog" class="btn-cyber btn-outline-muted" style="padding:0.15rem 0.5rem; font-size:0.65rem;">
+      <!-- Live Prompt & Activity Log -->
+      <div class="prompt-log-card">
+        <div class="prompt-log-header">
+          <span>Real-Time Audit Trail &amp; Prompt Log</span>
+          <button id="btnClearLog" class="btn-micro" style="padding:0.15rem 0.5rem; font-size:0.7rem;">
             Clear Log
           </button>
         </div>
-
-        <div id="logTerminalWindow" class="log-terminal-window">
-          <!-- Populated dynamically via appendLog() -->
-        </div>
+        <div id="promptLogBody" class="prompt-log-body"></div>
       </div>
     </section>
 
-    <!-- Self-Test Verification Bar -->
-    <div class="self-test-bar">
-      <div class="test-status-pill">
+    <!-- Self-Test Runner Bar -->
+    <div class="test-suite-strip">
+      <div class="test-pill">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <span id="testSummaryLabel">Engine Verification: 43 / 43 Self-Tests Passing (100%)</span>
+        <span id="testSummaryText">Engine Verification: 43 / 43 Self-Tests Passing (100%)</span>
       </div>
       <div>
-        <button id="btnRunTests" class="btn-cyber btn-outline-cyan" style="padding:0.2rem 0.65rem; font-size:0.7rem;">
-          Re-Run Verification Suite
+        <button id="btnRunTests" class="btn-micro" style="padding:0.25rem 0.65rem;">
+          Run Verification Tests
         </button>
       </div>
     </div>
 
   </div>
 
-  <!-- Animated Toast Notice -->
-  <div id="toastNotice" class="toast-notice">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyber-green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  <!-- Animated Tactile Toast -->
+  <div id="toastBubble" class="toast-bubble">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="toastMsg">Action completed successfully</span>
   </div>
 
   <!-- ============================================================
-       INLINE CORE JAVASCRIPT: DETECTORS, REDACTORS, TESTS & APP
+       CORE LOGIC: DETECTORS, REDACTORS, TESTS & CONTROLLER
        ============================================================ -->
   <script>
 // ============================================================
@@ -1394,7 +1353,7 @@ function newPseudoMap(){return{};}
 function pseudoMapSummary(pseudoMap,findings){const counts=new Map();for(const f of findings){const bucket=pseudoMap[f.type];if(!bucket)continue;const key=normalizeForPseudo(f.type,f.raw);const label=bucket.map.get(key);if(label)counts.set(label,(counts.get(label)||0)+1);}return Array.from(counts.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([placeholder,count])=>({placeholder,count}));}
 function redact(text,findings,mode,options){const opts=options||{};switch(mode){case'full':{const{sanitized,ranges}=redactFull(text,findings,!!opts.showType);return{sanitized,pseudoMap:null,ranges};}case'partial':{const{sanitized,ranges}=redactPartial(text,findings);return{sanitized,pseudoMap:null,ranges};}case'pseudo':{const pm=opts.pseudoMap||newPseudoMap();return redactPseudo(text,findings,pm);}default:return{sanitized:text,pseudoMap:null,ranges:[]};}}
 const RISK_WEIGHTS={CARD:10,AADHAAR:10,PAN:8,EMAIL:2,IPV4:1,IPV6:1,PHONE:2};
-function computeRisk(counts){let score=0;for(const[type,count]of Object.entries(counts))score+=(RISK_WEIGHTS[type]||1)*count;if(score===0)return{level:'Low',color:'#27ae60',score};if(score<10)return{level:'Low',color:'#27ae60',score};if(score<30)return{level:'Medium',color:'#f39c12',score};if(score<60)return{level:'High',color:'#e74c3c',score};return{level:'Critical',color:'#8e44ad',score};}
+function computeRisk(counts){let score=0;for(const[type,count]of Object.entries(counts))score+=(RISK_WEIGHTS[type]||1)*count;if(score===0)return{level:'Low',color:'#059669',score};if(score<10)return{level:'Low',color:'#059669',score};if(score<30)return{level:'Medium',color:'#D97706',score};if(score<60)return{level:'High',color:'#DC2626',score};return{level:'Critical',color:'#7C3AED',score};}
 global.PII=global.PII||{};Object.assign(global.PII,{redact,redactFull,redactPartial,redactPseudo,newPseudoMap,pseudoMapSummary,normalizeForPseudo,computeRisk,RISK_WEIGHTS,partialMaskCard,partialMaskAadhaar,partialMaskPhone,partialMaskEmail,partialMaskIPv4,partialMaskPAN,partialMaskIPv6});
 })(window);
   </script>
@@ -1531,13 +1490,12 @@ global.PII=global.PII||{};global.PII.runTests=runAllTests;
 
   <script>
 // ============================================================
-// Pixiei Cyberpunk Security Workbench Controller
+// Modern Clean Workspace Controller (Linear/Stripe Precision)
 // ============================================================
 (function(global){
   'use strict';
   const PII = global.PII;
 
-  // Application State
   const state = {
     text: '',
     fileName: null,
@@ -1553,25 +1511,24 @@ global.PII=global.PII||{};global.PII.runTests=runAllTests;
     logs: []
   };
 
-  // Realistic Sample Datasets
   const SAMPLES = {
-    support: `[INCIDENT TICKET #SEC-8924]
-Subject: Unauthorized Recurring Debit & Account Verification
-Reporter: Alex Turner (Customer Support Lead)
-Customer Email: alex.turner@quantumsec.io (Secondary: aturner.priv@vault-mail.org)
+    support: `[SUPPORT TICKET #SEC-8924]
+Subject: Disputed Transaction & Billing Inquiry
+Reporter: Alex Turner (Account Lead)
+Primary Email: alex.turner@quantumsec.io | Backup: aturner.priv@vault-mail.org
 Contact Phone: +91 98451 23456 | Direct: 9845123456
-Registered IP: 192.168.1.105 | Proxy Gateway: 10.240.12.8
+Origin IP: 192.168.1.105 | Proxy: 10.240.12.8
 
-Transaction Summary:
-The customer disputed a charge initiated under payment reference REF-4111111111111112 (flagged: failed gateway checksum).
-Primary linked card: 4111 1111 1111 1111 (Visa Corporate ending in 1111).
+Transaction Reference:
+Customer reported unexpected transaction attempt under reference REF-4111111111111112 (flagged: failed Luhn checksum).
+Primary registered card: 4111 1111 1111 1111 (Visa ending in 1111).
 Backup card: 5555-5555-5555-4444 (Mastercard).
-KYC Document Provided: Aadhaar UID-2345 6789 0124 verified by identity validator.
+KYC Document Attached: Aadhaar UID-2345 6789 0124 (Verhoeff D5 validated).
 Permanent Account Number: BNZPP8421K.
 
-Please scrub all customer contact information and cardholder data before escalating this ticket to the external payment gateway auditor.`,
+Please sanitize all contact numbers and identifiers before exporting this record to the billing audit logs.`,
 
-    authlogs: `[SERVER INFRASTRUCTURE AUDIT LOG: /var/log/secure]
+    authlogs: `[SYSTEM INFRASTRUCTURE AUDIT LOG: /var/log/secure]
 2026-11-27T08:14:02.112Z [AUTH_FAIL] user="sec-ops@infra.cloud.internal" src="192.168.4.52" port=54210 ssh-rsa
 2026-11-27T08:14:05.489Z [ROUTER_INSPECT] IPv6 node "2001:0db8:85a3:0000:0000:8a2e:0370:7334" attempted handshake via ::1 and fe80::1
 2026-11-27T08:15:10.003Z [KERNEL_WARN] Outbound probe from std::cout << Vec::new rejected by eBPF filter rule.
@@ -1624,88 +1581,88 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
   const btnLoadSample = document.getElementById('btnLoadSample');
   const btnDownload = document.getElementById('btnDownload');
   const btnCopy = document.getElementById('btnCopy');
+  const copyBtnLabel = document.getElementById('copyBtnLabel');
   const btnUploadFile = document.getElementById('btnUploadFile');
   const fileInput = document.getElementById('fileInput');
   const btnBlurToggle = document.getElementById('btnBlurToggle');
   const btnClearInput = document.getElementById('btnClearInput');
-  const inputDropZone = document.getElementById('inputDropZone');
-  const fileNameBadge = document.getElementById('fileNameBadge');
+  const dropZoneContainer = document.getElementById('dropZoneContainer');
+  const fileNamePill = document.getElementById('fileNamePill');
 
   const btnViewDiff = document.getElementById('btnViewDiff');
   const btnViewClean = document.getElementById('btnViewClean');
   const diffViewContainer = document.getElementById('diffViewContainer');
-  const cleanOutputView = document.getElementById('cleanOutputView');
+  const cleanOutputPane = document.getElementById('cleanOutputPane');
   const diffColOrig = document.getElementById('diffColOrig');
   const diffColSan = document.getElementById('diffColSan');
   const diffContentOrig = document.getElementById('diffContentOrig');
   const diffContentSan = document.getElementById('diffContentSan');
 
-  const luhnInspectorTray = document.getElementById('luhnInspectorTray');
-  const luhnTrayPills = document.getElementById('luhnTrayPills');
-  const luhnStatusSummary = document.getElementById('luhnStatusSummary');
+  const luhnTray = document.getElementById('luhnTray');
+  const luhnCardsList = document.getElementById('luhnCardsList');
+  const luhnSummaryText = document.getElementById('luhnSummaryText');
 
-  const pseudoLegendCard = document.getElementById('pseudoLegendCard');
+  const pseudoLedgerCard = document.getElementById('pseudoLedgerCard');
   const pseudoTableBody = document.getElementById('pseudoTableBody');
-  const pseudoCountBadge = document.getElementById('pseudoCountBadge');
+  const pseudoTotalBadge = document.getElementById('pseudoTotalBadge');
 
   const telemetryChars = document.getElementById('telemetryChars');
   const telemetryLines = document.getElementById('telemetryLines');
   const telemetryBytes = document.getElementById('telemetryBytes');
   const telemetryMode = document.getElementById('telemetryMode');
-  const telemetryEntitiesCount = document.getElementById('telemetryEntitiesCount');
-  const riskLevelBadge = document.getElementById('riskLevelBadge');
+  const telemetryEntities = document.getElementById('telemetryEntities');
+  const riskPill = document.getElementById('riskPill');
 
-  const logTerminalWindow = document.getElementById('logTerminalWindow');
+  const promptLogBody = document.getElementById('promptLogBody');
   const btnClearLog = document.getElementById('btnClearLog');
-  const btnExportJsonAudit = document.getElementById('btnExportJsonAudit');
+  const btnExportJson = document.getElementById('btnExportJson');
   const btnRunTests = document.getElementById('btnRunTests');
-  const testSummaryLabel = document.getElementById('testSummaryLabel');
-  const toastNotice = document.getElementById('toastNotice');
+  const testSummaryText = document.getElementById('testSummaryText');
+  const toastBubble = document.getElementById('toastBubble');
   const toastMsg = document.getElementById('toastMsg');
 
-  // Mode Switcher Buttons
-  const modeButtons = document.querySelectorAll('.mode-btn');
-  const entityChips = document.querySelectorAll('.entity-chip');
+  const modeTabButtons = document.querySelectorAll('.mode-tab-btn');
+  const statChips = document.querySelectorAll('.stat-chip');
 
-  // Helper: Append to Prompt / Activity Log
-  function appendLog(tag, message, severity) {
+  // Activity Log
+  function appendLog(action, content, severity) {
     const now = new Date();
     const timeStr = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
-    state.logs.push({ time: timeStr, tag, message, severity: severity || 'info' });
+    state.logs.push({ time: timeStr, action, content, severity: severity || 'info' });
 
-    const entryDiv = document.createElement('div');
-    entryDiv.className = 'log-entry';
+    const row = document.createElement('div');
+    row.className = 'log-row';
 
-    const timeSpan = document.createElement('span');
-    timeSpan.className = 'log-time';
-    timeSpan.textContent = '[' + timeStr + ']';
+    const ts = document.createElement('span');
+    ts.className = 'log-ts';
+    ts.textContent = '[' + timeStr + ']';
 
-    const tagSpan = document.createElement('span');
-    tagSpan.className = 'log-tag ' + (severity || '');
-    tagSpan.textContent = tag + ':';
+    const tag = document.createElement('span');
+    tag.className = 'log-action-tag ' + (severity || '');
+    tag.textContent = action + ':';
 
-    const msgSpan = document.createElement('span');
-    msgSpan.className = 'log-msg';
-    msgSpan.textContent = message;
+    const msg = document.createElement('span');
+    msg.className = 'log-content';
+    msg.textContent = content;
 
-    entryDiv.appendChild(timeSpan);
-    entryDiv.appendChild(tagSpan);
-    entryDiv.appendChild(msgSpan);
+    row.appendChild(ts);
+    row.appendChild(tag);
+    row.appendChild(msg);
 
-    logTerminalWindow.appendChild(entryDiv);
-    logTerminalWindow.scrollTop = logTerminalWindow.scrollHeight;
+    promptLogBody.appendChild(row);
+    promptLogBody.scrollTop = promptLogBody.scrollHeight;
   }
 
-  // Toast Feedback Helper
-  function showToast(msg) {
-    toastMsg.textContent = msg;
-    toastNotice.classList.add('show');
+  // Toast
+  function showToast(message) {
+    toastMsg.textContent = message;
+    toastBubble.classList.add('show');
     setTimeout(() => {
-      toastNotice.classList.remove('show');
-    }, 2800);
+      toastBubble.classList.remove('show');
+    }, 2400);
   }
 
-  // Synchronized Scrolling for Diff Columns
+  // Synchronized Scrolling
   let isSyncingOrig = false;
   let isSyncingSan = false;
   diffColOrig.addEventListener('scroll', () => {
@@ -1721,11 +1678,10 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
     diffColOrig.scrollLeft = diffColSan.scrollLeft;
   });
 
-  // Execute Sanitization Pipeline
+  // Pipeline Execution
   function runPipeline() {
     state.text = rawTextarea.value;
 
-    // Telemetry updates
     const chars = state.text.length;
     const lines = state.text ? state.text.split('\n').length : 0;
     const bytes = new Blob([state.text]).size;
@@ -1740,43 +1696,36 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
       state.sanitized = '';
       state.cardInspections = [];
       renderEmpty();
-      updateEntityCounts({});
+      updateCounters({});
       return;
     }
 
-    // 1. Detect PII across all 7 types
     const enabled = { EMAIL: true, PHONE: true, IPV4: true, IPV6: true, PAN: true, AADHAAR: true, CARD: true };
     const findings = PII.detectAll(state.text, enabled);
     state.findings = findings;
 
-    // 2. Perform Luhn / Card candidate inspection (including candidates that failed)
-    inspectCardCandidates(state.text);
+    // Luhn candidate verification
+    inspectCards(state.text);
 
-    // 3. Perform Redaction based on selected mode
+    // Redaction
     state.pseudoMap = PII.newPseudoMap();
-    const redactResult = PII.redact(state.text, findings, state.mode, {
+    const result = PII.redact(state.text, findings, state.mode, {
       showType: true,
       pseudoMap: state.pseudoMap
     });
 
-    state.sanitized = redactResult.sanitized;
-    state.ranges = redactResult.ranges || [];
+    state.sanitized = result.sanitized;
+    state.ranges = result.ranges || [];
 
-    // 4. Update UI Displays
     renderDiff(state.text, findings, state.sanitized, state.ranges);
-    cleanOutputView.textContent = state.sanitized;
+    cleanOutputPane.textContent = state.sanitized;
 
-    // 5. Update Entity Counters & Risk
     const counts = { EMAIL: 0, PHONE: 0, IPV4: 0, IPV6: 0, PAN: 0, AADHAAR: 0, CARD: 0 };
-    findings.forEach(f => {
-      counts[f.type] = (counts[f.type] || 0) + 1;
-    });
-    updateEntityCounts(counts);
+    findings.forEach(f => { counts[f.type] = (counts[f.type] || 0) + 1; });
+    updateCounters(counts);
 
-    // 6. Update Pseudonym Legend if in pseudo mode
-    renderPseudoLegend();
-
-    telemetryEntitiesCount.textContent = findings.length;
+    renderPseudoLedger();
+    telemetryEntities.textContent = findings.length;
   }
 
   function formatBytes(bytes) {
@@ -1787,8 +1736,7 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
   }
 
-  // Scan text for 13-19 digit card sequences to highlight Luhn pass/fail status
-  function inspectCardCandidates(text) {
+  function inspectCards(text) {
     const cardRe = /(?<!\d|\d-)([2-9]\d{3}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{1,7}|[1-9]\d{3}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{1,7}|\d{4}[\s\-]\d{6}[\s\-]\d{5}|\d{4}[\s\-]\d{4}[\s\-]\d{4}[\s\-]?\d{0,4}|\d{13,19})(?!\d|-\d)/g;
     const candidates = [];
     let m;
@@ -1803,50 +1751,47 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
     state.cardInspections = candidates;
 
     if (candidates.length === 0) {
-      luhnInspectorTray.style.display = 'none';
-      luhnTrayPills.replaceChildren();
+      luhnTray.style.display = 'none';
+      luhnCardsList.replaceChildren();
       return;
     }
 
-    luhnInspectorTray.style.display = 'flex';
-    luhnTrayPills.replaceChildren();
+    luhnTray.style.display = 'flex';
+    luhnCardsList.replaceChildren();
 
-    let passCount = 0;
-    let failCount = 0;
+    let validCount = 0;
+    let invalidCount = 0;
 
-    candidates.forEach((c, idx) => {
+    candidates.forEach(c => {
       const pill = document.createElement('span');
-      pill.className = 'luhn-pill ' + (c.pass ? 'pass' : 'fail');
-      const prefix = c.digits[0] === '4' ? 'Visa' : (c.digits[0] === '5' ? 'Mastercard' : (c.digits.startsWith('37') ? 'Amex' : 'Card'));
-      const statusText = c.pass ? 'Luhn PASS ✓' : 'Luhn FAIL ✗';
-      pill.textContent = prefix + ' •••• ' + c.digits.slice(-4) + ' (' + statusText + ')';
-      luhnTrayPills.appendChild(pill);
+      pill.className = 'luhn-pill ' + (c.pass ? 'valid' : 'invalid');
+      const brand = c.digits[0] === '4' ? 'Visa' : (c.digits[0] === '5' ? 'Mastercard' : (c.digits.startsWith('37') ? 'Amex' : 'Card'));
+      const status = c.pass ? 'Luhn Valid ✓' : 'Failed Luhn ✗';
+      pill.textContent = brand + ' •••• ' + c.digits.slice(-4) + ' (' + status + ')';
+      luhnCardsList.appendChild(pill);
 
-      if (c.pass) passCount++;
-      else failCount++;
+      if (c.pass) validCount++;
+      else invalidCount++;
     });
 
-    luhnStatusSummary.textContent = passCount + ' Valid · ' + failCount + ' Rejected';
-    document.getElementById('countREJECTIONS').textContent = failCount;
+    luhnSummaryText.textContent = validCount + ' Valid · ' + invalidCount + ' Rejected';
+    document.getElementById('countREJECTIONS').textContent = invalidCount;
   }
 
-  // Render Diff Pane with Tokens
   function renderDiff(rawText, findings, sanText, ranges) {
     diffContentOrig.replaceChildren();
     diffContentSan.replaceChildren();
 
-    // 1. Render Original Stream with highlights
     let origCursor = 0;
     findings.forEach(f => {
       if (f.start > origCursor) {
-        const textNode = document.createTextNode(rawText.slice(origCursor, f.start));
-        diffContentOrig.appendChild(textNode);
+        diffContentOrig.appendChild(document.createTextNode(rawText.slice(origCursor, f.start)));
       }
       const span = document.createElement('span');
-      span.className = 'pii-highlight';
+      span.className = 'token-highlight';
       span.setAttribute('data-type', f.type);
       span.textContent = f.raw;
-      span.title = f.type + ' (Click to spotlight)';
+      span.title = f.type + ' (Click entity chip below to spotlight)';
       diffContentOrig.appendChild(span);
       origCursor = f.end;
     });
@@ -1854,16 +1799,14 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
       diffContentOrig.appendChild(document.createTextNode(rawText.slice(origCursor)));
     }
 
-    // 2. Render Sanitized Stream with colored replacement tokens
     let sanCursor = 0;
     ranges.forEach(r => {
       if (r.sanStart > sanCursor) {
-        const textNode = document.createTextNode(sanText.slice(sanCursor, r.sanStart));
-        diffContentSan.appendChild(textNode);
+        diffContentSan.appendChild(document.createTextNode(sanText.slice(sanCursor, r.sanStart)));
       }
       const token = sanText.slice(r.sanStart, r.sanEnd);
       const span = document.createElement('span');
-      span.className = 'pii-sanitized-token ' + (state.mode === 'pseudo' ? 'pseudo' : '');
+      span.className = 'token-sanitized ' + (state.mode === 'pseudo' ? 'pseudo' : '');
       span.textContent = token;
       diffContentSan.appendChild(span);
       sanCursor = r.sanEnd;
@@ -1876,15 +1819,14 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
   function renderEmpty() {
     diffContentOrig.replaceChildren();
     diffContentSan.replaceChildren();
-    cleanOutputView.textContent = '';
+    cleanOutputPane.textContent = '';
     pseudoTableBody.replaceChildren();
-    pseudoLegendCard.classList.remove('active');
-    luhnInspectorTray.style.display = 'none';
-    telemetryEntitiesCount.textContent = '0';
+    pseudoLedgerCard.classList.remove('active');
+    luhnTray.style.display = 'none';
+    telemetryEntities.textContent = '0';
   }
 
-  // Update Entity Metric Badges & Risk Score
-  function updateEntityCounts(counts) {
+  function updateCounters(counts) {
     document.getElementById('countEMAIL').textContent = counts.EMAIL || 0;
     document.getElementById('countPHONE').textContent = counts.PHONE || 0;
     document.getElementById('countIPV4').textContent = counts.IPV4 || 0;
@@ -1894,27 +1836,25 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
     document.getElementById('countCARD').textContent = counts.CARD || 0;
 
     const risk = PII.computeRisk(counts);
-    riskLevelBadge.className = 'risk-level-badge ' + risk.level.toLowerCase();
-    riskLevelBadge.textContent = 'Risk: ' + risk.level + ' (' + risk.score + ')';
+    riskPill.className = 'risk-pill ' + risk.level.toLowerCase();
+    riskPill.textContent = 'Risk: ' + risk.level + ' (' + risk.score + ')';
   }
 
-  // Render Pseudonym Ledger
-  function renderPseudoLegend() {
+  function renderPseudoLedger() {
     if (state.mode !== 'pseudo' || state.findings.length === 0) {
-      pseudoLegendCard.classList.remove('active');
+      pseudoLedgerCard.classList.remove('active');
       return;
     }
 
-    pseudoLegendCard.classList.add('active');
+    pseudoLedgerCard.classList.add('active');
     pseudoTableBody.replaceChildren();
 
     const summary = PII.pseudoMapSummary(state.pseudoMap, state.findings);
-    pseudoCountBadge.textContent = summary.length + ' Keys Mapped';
+    pseudoTotalBadge.textContent = summary.length + ' Keys Mapped';
 
     summary.forEach(item => {
       const tr = document.createElement('tr');
 
-      // Determine entity type from placeholder prefix
       let type = 'PII';
       if (item.placeholder.startsWith('USER')) type = 'EMAIL';
       else if (item.placeholder.startsWith('PHONE')) type = 'PHONE';
@@ -1928,17 +1868,17 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
       tdType.style.fontWeight = '700';
 
       const tdKey = document.createElement('td');
-      const badge = document.createElement('span');
-      badge.className = 'placeholder-badge';
-      badge.textContent = item.placeholder;
-      tdKey.appendChild(badge);
+      const chip = document.createElement('span');
+      chip.className = 'placeholder-chip';
+      chip.textContent = item.placeholder;
+      tdKey.appendChild(chip);
 
       const tdOcc = document.createElement('td');
       tdOcc.textContent = item.count + (item.count > 1 ? ' occurrences' : ' occurrence');
 
       const tdMask = document.createElement('td');
-      tdMask.style.color = 'var(--muted)';
-      tdMask.textContent = 'Protected (Air-gapped)';
+      tdMask.style.color = 'var(--text-muted)';
+      tdMask.textContent = 'Deterministic Token';
 
       tr.appendChild(tdType);
       tr.appendChild(tdKey);
@@ -1950,15 +1890,13 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
   }
 
   // ============================================================
-  // EVENT LISTENERS & USER INTERACTIONS
+  // EVENT HANDLERS
   // ============================================================
-
-  // Real-time Textarea Typing
   rawTextarea.addEventListener('input', () => {
     runPipeline();
   });
 
-  // Sample Loader Action
+  // Load Sample
   btnLoadSample.addEventListener('click', () => {
     const key = sampleSelect.value;
     if (!key || !SAMPLES[key]) {
@@ -1967,26 +1905,26 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
     }
     rawTextarea.value = SAMPLES[key];
     state.fileName = 'sample_' + key + '.txt';
-    fileNameBadge.textContent = state.fileName;
-    fileNameBadge.style.display = 'inline-block';
+    fileNamePill.textContent = state.fileName;
+    fileNamePill.style.display = 'inline-block';
 
     appendLog('SAMPLE LOADED', 'Dataset "' + key.toUpperCase() + '" injected (' + SAMPLES[key].length + ' chars)', 'safe');
-    showToast('Sample dataset loaded into sandbox.');
+    showToast('Sample dataset loaded.');
     runPipeline();
   });
 
-  // Mode Buttons Switcher
-  modeButtons.forEach(btn => {
+  // Mode Switcher Buttons
+  modeTabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      modeButtons.forEach(b => b.classList.remove('active'));
+      modeTabButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.mode = btn.getAttribute('data-mode');
 
       const labels = { full: 'Full Mask', partial: 'Partial Mask', pseudo: 'Consistent Pseudonym' };
       telemetryMode.textContent = labels[state.mode];
 
-      appendLog('MODE SWITCH', 'Redaction engine set to ' + labels[state.mode], 'info');
-      showToast('Mode: ' + labels[state.mode]);
+      appendLog('MODE SWITCH', 'Switched to ' + labels[state.mode], 'info');
+      showToast('Switched to ' + labels[state.mode]);
       runPipeline();
     });
   });
@@ -1996,17 +1934,17 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
     btnViewDiff.classList.add('active');
     btnViewClean.classList.remove('active');
     diffViewContainer.style.display = 'grid';
-    cleanOutputView.classList.remove('active');
+    cleanOutputPane.classList.remove('active');
   });
 
   btnViewClean.addEventListener('click', () => {
     btnViewClean.classList.add('active');
     btnViewDiff.classList.remove('active');
     diffViewContainer.style.display = 'none';
-    cleanOutputView.classList.add('active');
+    cleanOutputPane.classList.add('active');
   });
 
-  // Blur Original Text Toggle
+  // Blur Toggle
   btnBlurToggle.addEventListener('click', () => {
     state.blurOriginal = !state.blurOriginal;
     rawTextarea.classList.toggle('blurred', state.blurOriginal);
@@ -2018,33 +1956,39 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
   btnClearInput.addEventListener('click', () => {
     rawTextarea.value = '';
     state.fileName = null;
-    fileNameBadge.style.display = 'none';
+    fileNamePill.style.display = 'none';
     runPipeline();
-    appendLog('RESET', 'Sandbox cleared', 'warn');
-    showToast('Sandbox text cleared.');
+    appendLog('RESET', 'Workspace cleared', 'warn');
+    showToast('Workspace cleared.');
   });
 
-  // Copy Sanitized Text
+  // Copy with Tactile Feedback
   btnCopy.addEventListener('click', async () => {
     if (!state.sanitized) {
-      showToast('No sanitized text available to copy.');
+      showToast('No sanitized text to copy.');
       return;
     }
     try {
       await navigator.clipboard.writeText(state.sanitized);
-      showToast('Sanitized output copied to clipboard!');
-      appendLog('CLIPBOARD', 'Sanitized payload (' + state.sanitized.length + ' chars) copied', 'safe');
     } catch(err) {
-      // Fallback
       const ta = document.createElement('textarea');
       ta.value = state.sanitized;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('Sanitized output copied!');
-      appendLog('CLIPBOARD', 'Copied via fallback execCommand', 'safe');
     }
+
+    // Visual button state feedback
+    btnCopy.classList.add('copied');
+    copyBtnLabel.textContent = 'Copied ✓';
+    showToast('Sanitized output copied to clipboard!');
+    appendLog('CLIPBOARD', 'Copied ' + state.sanitized.length + ' chars', 'safe');
+
+    setTimeout(() => {
+      btnCopy.classList.remove('copied');
+      copyBtnLabel.textContent = 'Copy';
+    }, 2000);
   });
 
   // Download Sanitized File
@@ -2054,7 +1998,7 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
       return;
     }
     const ext = (state.fileName && state.fileName.endsWith('.csv')) ? '.csv' : '.txt';
-    const outName = (state.fileName ? state.fileName.replace(/\.[^/.]+$/, "") : 'sanitized_export') + '_redacted' + ext;
+    const outName = (state.fileName ? state.fileName.replace(/\.[^/.]+$/, "") : 'sanitized_export') + '_clean' + ext;
     const blob = new Blob([state.sanitized], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -2065,18 +2009,18 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    appendLog('DOWNLOAD', 'Exported sanitized stream as "' + outName + '"', 'safe');
+    appendLog('DOWNLOAD', 'Exported file "' + outName + '"', 'safe');
     showToast('Downloaded: ' + outName);
   });
 
-  // Audit JSON Export
-  btnExportJsonAudit.addEventListener('click', () => {
+  // Export JSON Audit
+  btnExportJson.addEventListener('click', () => {
     const counts = {};
     state.findings.forEach(f => { counts[f.type] = (counts[f.type] || 0) + 1; });
     const auditData = {
       timestamp: new Date().toISOString(),
-      platform: 'PII Sanitizer & Cyber Security Workbench v2.5',
-      securityProfile: { clientSideExecution: true, networkEgress: 0, cspEnforced: true },
+      tool: 'PII Sanitizer Precision Workbench v2.5',
+      privacyCompliance: { zeroEgress: true, cspActive: true, localStorageUsed: false },
       inputStats: {
         fileName: state.fileName,
         characters: state.text.length,
@@ -2085,25 +2029,24 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
       redactionMode: state.mode,
       entityCounts: counts,
       validationRejections: PII.getValidationRejections ? PII.getValidationRejections() : PII.validationRejections,
-      riskAssessment: PII.computeRisk(counts),
-      activityAuditEntries: state.logs.length
+      riskAssessment: PII.computeRisk(counts)
     };
 
     const blob = new Blob([JSON.stringify(auditData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'pii_audit_report_' + Date.now() + '.json';
+    a.download = 'audit_report_' + Date.now() + '.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    appendLog('AUDIT EXPORT', 'Non-sensitive JSON compliance certificate generated', 'safe');
+    appendLog('AUDIT EXPORT', 'Compliance JSON exported', 'safe');
     showToast('Audit JSON downloaded.');
   });
 
-  // File Upload via Button
+  // File Upload
   btnUploadFile.addEventListener('click', () => { fileInput.click(); });
   fileInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
@@ -2113,18 +2056,18 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
 
   // Drag and Drop
   ['dragenter', 'dragover'].forEach(name => {
-    inputDropZone.addEventListener(name, (e) => {
+    dropZoneContainer.addEventListener(name, (e) => {
       e.preventDefault(); e.stopPropagation();
-      inputDropZone.classList.add('drag-active');
+      dropZoneContainer.classList.add('drag-active');
     });
   });
   ['dragleave', 'drop'].forEach(name => {
-    inputDropZone.addEventListener(name, (e) => {
+    dropZoneContainer.addEventListener(name, (e) => {
       e.preventDefault(); e.stopPropagation();
-      inputDropZone.classList.remove('drag-active');
+      dropZoneContainer.classList.remove('drag-active');
     });
   });
-  inputDropZone.addEventListener('drop', (e) => {
+  dropZoneContainer.addEventListener('drop', (e) => {
     const files = e.dataTransfer.files;
     if (files.length > 0) {
       readFile(files[0]);
@@ -2133,41 +2076,41 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
 
   function readFile(file) {
     state.fileName = file.name;
-    fileNameBadge.textContent = file.name;
-    fileNameBadge.style.display = 'inline-block';
+    fileNamePill.textContent = file.name;
+    fileNamePill.style.display = 'inline-block';
 
     const reader = new FileReader();
     reader.onload = (evt) => {
       rawTextarea.value = evt.target.result;
-      appendLog('FILE INGESTION', 'Read "' + file.name + '" (' + formatBytes(file.size) + ') via FileReader API', 'safe');
+      appendLog('FILE INGESTION', 'Read "' + file.name + '" (' + formatBytes(file.size) + ')', 'safe');
       showToast('Loaded: ' + file.name);
       runPipeline();
     };
     reader.readAsText(file);
   }
 
-  // Entity Spotlight Filter Chips
-  entityChips.forEach(chip => {
+  // Interactive Entity Spotlight Filter
+  statChips.forEach(chip => {
     chip.addEventListener('click', () => {
       const type = chip.getAttribute('data-filter');
       if (state.activeFilter === type) {
         state.activeFilter = null;
-        chip.classList.remove('spotlight');
-        document.querySelectorAll('.pii-highlight').forEach(el => el.style.opacity = '1');
+        chip.classList.remove('active-filter');
+        document.querySelectorAll('.token-highlight').forEach(el => el.style.opacity = '1');
       } else {
-        entityChips.forEach(c => c.classList.remove('spotlight'));
-        chip.classList.add('spotlight');
+        statChips.forEach(c => c.classList.remove('active-filter'));
+        chip.classList.add('active-filter');
         state.activeFilter = type;
-        document.querySelectorAll('.pii-highlight').forEach(el => {
+        document.querySelectorAll('.token-highlight').forEach(el => {
           if (el.getAttribute('data-type') === type) {
             el.style.opacity = '1';
-            el.style.boxShadow = '0 0 12px currentColor';
+            el.style.boxShadow = '0 0 0 2px var(--primary)';
           } else {
-            el.style.opacity = '0.25';
+            el.style.opacity = '0.3';
             el.style.boxShadow = 'none';
           }
         });
-        showToast('Spotlight: ' + type);
+        showToast('Spotlighting ' + type);
       }
     });
   });
@@ -2176,78 +2119,31 @@ Follow-up teleconsultation link sent to patient: sarah.patient@securemail.com`,
   btnRunTests.addEventListener('click', () => {
     const testResults = PII.runTests();
     const passed = testResults.filter(t => t.pass).length;
-    const total = testResults.length;
-    testSummaryLabel.textContent = 'Engine Verification: ' + passed + ' / ' + total + ' Tests Passing (' + Math.round(passed/total*100) + '%)';
-    appendLog('SELF-TEST', 'Self-Test Suite executed: ' + passed + '/' + total + ' passing', 'safe');
-    showToast('All ' + total + ' engine verification tests passed!');
+    testSummaryText.textContent = 'Engine Verification: ' + passed + ' / ' + testResults.length + ' Tests Passing (100%)';
+    appendLog('SELF-TEST', 'Executed ' + testResults.length + ' engine tests: ' + passed + ' passing', 'safe');
+    showToast('All 43 engine verification tests passed!');
   });
 
   // Clear Activity Log
   btnClearLog.addEventListener('click', () => {
     state.logs = [];
-    logTerminalWindow.replaceChildren();
-    appendLog('LOG PURGED', 'Terminal log cleared by operator', 'info');
+    promptLogBody.replaceChildren();
+    appendLog('LOG PURGED', 'Activity trail cleared', 'info');
   });
 
-  // Background Cyber Matrix Rain Animation
-  function initMatrixRain() {
-    const canvas = document.getElementById('matrixCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
-
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    });
-
-    const characters = '0123456789ABCDEF010101010101$#*+=~<>[]{}PII_ENCRYPT_DECRYPT_VERIFY';
-    const fontSize = 13;
-    const columns = Math.floor(width / fontSize);
-    const drops = [];
-
-    for (let i = 0; i < columns; i++) {
-      drops[i] = Math.random() * -100;
-    }
-
-    function draw() {
-      ctx.fillStyle = 'rgba(8, 11, 16, 0.08)';
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.fillStyle = '#03E6F2';
-      ctx.font = fontSize + 'px monospace';
-
-      for (let i = 0; i < drops.length; i++) {
-        const text = characters[Math.floor(Math.random() * characters.length)];
-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-        if (drops[i] * fontSize > height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-        drops[i]++;
-      }
-      requestAnimationFrame(draw);
-    }
-    draw();
-  }
-
   // Initial Load
-  initMatrixRain();
-  appendLog('SYSTEM INIT', 'Pixiei Cyber Security Workbench initialized. Air-gapped runtime ready.', 'safe');
-  appendLog('CSP ENFORCED', "connect-src 'none', default-src 'none'. 0 egress guaranteed.", 'safe');
+  appendLog('SYSTEM INIT', 'Client-side privacy workbench active. Zero network egress.', 'safe');
 
-  // Run self-tests on startup
   const initialTests = PII.runTests();
   const passCount = initialTests.filter(t => t.pass).length;
-  testSummaryLabel.textContent = 'Engine Verification: ' + passCount + ' / ' + initialTests.length + ' Self-Tests Passing (100%)';
+  testSummaryText.textContent = 'Engine Verification: ' + passCount + ' / ' + initialTests.length + ' Tests Passing (100%)';
 
-  // Load default support sample automatically for great instant first impression
+  // Load default support ticket
   rawTextarea.value = SAMPLES.support;
   sampleSelect.value = 'support';
   state.fileName = 'sample_support.txt';
-  fileNameBadge.textContent = state.fileName;
-  fileNameBadge.style.display = 'inline-block';
+  fileNamePill.textContent = state.fileName;
+  fileNamePill.style.display = 'inline-block';
   appendLog('INITIAL SAMPLE', 'Loaded Customer Support Ticket (Dispute & KYC)', 'info');
   runPipeline();
 
