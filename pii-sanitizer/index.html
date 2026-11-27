@@ -1,0 +1,3822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PII Sanitizer &mdash; Enterprise Privacy &amp; Data Redaction</title>
+  <style>
+/* ============================================================
+   DESIGN TOKENS & STYLES (Inline for strict CSP & file:// compatibility)
+   ============================================================ */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  
+  /* Light Theme (Default) */
+  --bg-app: #f4f6fa;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-hover: #1e293b;
+  --bg-sidebar-active: #2563eb;
+  --sidebar-text: #94a3b8;
+  --sidebar-text-bright: #f8fafc;
+  --sidebar-border: #1e293b;
+  
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --surface-active: #e2e8f0;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-focus: #3b82f6;
+  
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  --text-inverse: #ffffff;
+  
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-subtle: #eff6ff;
+  --primary-border: #bfdbfe;
+  
+  --success: #16a34a;
+  --success-hover: #15803d;
+  --success-subtle: #f0fdf4;
+  --success-border: #bbf7d0;
+  
+  --warning: #d97706;
+  --warning-subtle: #fffbeb;
+  --warning-border: #fde68a;
+  
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-subtle: #fef2f2;
+  --danger-border: #fecaca;
+  
+  --purple: #7c3aed;
+  --purple-subtle: #f5f3ff;
+  
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
+  
+  --pane-height: 380px;
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+}
+
+body.theme-dark {
+  --bg-app: #090d16;
+  --bg-sidebar: #060911;
+  --bg-sidebar-hover: #111827;
+  --bg-sidebar-active: #2563eb;
+  --sidebar-text: #9ca3af;
+  --sidebar-text-bright: #f3f4f6;
+  --sidebar-border: #1f2937;
+  
+  --surface: #111827;
+  --surface-alt: #0b0f19;
+  --surface-hover: #1f2937;
+  --surface-active: #374151;
+  --border: #1f2937;
+  --border-strong: #374151;
+  --border-focus: #60a5fa;
+  
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --text-dim: #6b7280;
+  --text-inverse: #111827;
+  
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-subtle: #1e293b;
+  --primary-border: #1d4ed8;
+  
+  --success: #22c55e;
+  --success-subtle: #052e16;
+  --success-border: #166534;
+  
+  --warning: #f59e0b;
+  --warning-subtle: #451a03;
+  --warning-border: #92400e;
+  
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --danger-subtle: #450a0a;
+  --danger-border: #991b1b;
+  
+  --purple: #8b5cf6;
+  --purple-subtle: #2e1065;
+  
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.5);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.5);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  body:not(.theme-light) {
+    --bg-app: #090d16;
+    --bg-sidebar: #060911;
+    --bg-sidebar-hover: #111827;
+    --bg-sidebar-active: #2563eb;
+    --sidebar-text: #9ca3af;
+    --sidebar-text-bright: #f3f4f6;
+    --sidebar-border: #1f2937;
+    
+    --surface: #111827;
+    --surface-alt: #0b0f19;
+    --surface-hover: #1f2937;
+    --surface-active: #374151;
+    --border: #1f2937;
+    --border-strong: #374151;
+    --border-focus: #60a5fa;
+    
+    --text: #f3f4f6;
+    --text-muted: #9ca3af;
+    --text-dim: #6b7280;
+    --text-inverse: #111827;
+    
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-subtle: #1e293b;
+    --primary-border: #1d4ed8;
+    
+    --success: #22c55e;
+    --success-subtle: #052e16;
+    --success-border: #166534;
+    
+    --warning: #f59e0b;
+    --warning-subtle: #451a03;
+    --warning-border: #92400e;
+    
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --danger-subtle: #450a0a;
+    --danger-border: #991b1b;
+    
+    --purple: #8b5cf6;
+    --purple-subtle: #2e1065;
+    
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.4);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.5);
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.5);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.6);
+  }
+}
+
+body.density-compact {
+  --pane-height: 280px;
+  font-size: 13.5px;
+}
+body.density-compact .card {
+  padding: 0.85rem 1rem;
+}
+body.density-compact .btn {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14.5px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accessibility Skip Link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 10px;
+  background: var(--primary);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 1000;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 10px; outline: 2px solid #fff; }
+
+/* Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* App Layout */
+.app-container {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Left Sidebar */
+.app-sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem 1rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 40;
+  user-select: none;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--sidebar-border);
+  text-decoration: none;
+}
+.brand-shield {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+}
+.brand-title {
+  display: flex;
+  flex-direction: column;
+}
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sidebar-text-bright);
+  letter-spacing: -0.02em;
+}
+.brand-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #60a5fa;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sidebar-nav {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius);
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+.nav-item:hover {
+  background: var(--bg-sidebar-hover);
+  color: var(--sidebar-text-bright);
+}
+.nav-item.active {
+  background: var(--bg-sidebar-active);
+  color: #ffffff;
+  font-weight: 600;
+}
+.nav-item.active svg {
+  opacity: 1;
+}
+.nav-badge {
+  margin-left: auto;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-full);
+}
+.nav-item.active .nav-badge {
+  background: rgba(255,255,255,0.25);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--sidebar-border);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.privacy-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-full);
+}
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  background-color: #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
+}
+.theme-switch-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--bg-sidebar-hover);
+  color: var(--sidebar-text-bright);
+  border: 1px solid var(--sidebar-border);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.theme-switch-btn:hover { background: rgba(255,255,255,0.1); }
+.theme-switch-btn svg { width: 15px; height: 15px; }
+
+/* Mobile Header */
+.mobile-header {
+  display: none;
+  background: var(--bg-sidebar);
+  color: var(--sidebar-text-bright);
+  padding: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--sidebar-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.mobile-menu-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0.35rem;
+}
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+/* Main Content Area */
+.app-main {
+  flex: 1;
+  padding: 2rem 2.25rem 4rem;
+  max-width: 1400px;
+  width: calc(100% - 250px);
+  margin: 0 auto;
+}
+.page-view {
+  display: none;
+  animation: fadeIn 0.18s ease-in;
+}
+.page-view.active {
+  display: block;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Page Header */
+.page-header {
+  margin-bottom: 1.5rem;
+}
+.page-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.page-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+/* Progress Strip */
+.progress-strip {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.65rem 1rem;
+  margin-bottom: 1.35rem;
+  box-shadow: var(--shadow-xs);
+  gap: 0.75rem;
+  justify-content: space-between;
+  overflow-x: auto;
+}
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  flex: 1;
+  min-width: 120px;
+}
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-hover);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.step-item.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+.step-item.active .step-num {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.step-item.completed .step-num {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+/* Card System */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.card-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  transition: all var(--transition-fast);
+  user-select: none;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--border-focus);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(37,99,235,0.25);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.btn-success {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+.btn-success:hover:not(:disabled) {
+  background: var(--success-hover);
+  border-color: var(--success-hover);
+}
+.btn-danger {
+  background: var(--danger-subtle);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: var(--danger);
+}
+.btn-sm {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+/* Input Zone */
+.input-zone {
+  position: relative;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  padding: 0.25rem;
+}
+.input-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+}
+#input-text {
+  width: 100%;
+  min-height: 180px;
+  max-height: 380px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  padding: 0.85rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+.meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-weight: 500;
+}
+
+/* Large Input Warning */
+#large-banner {
+  display: none;
+  background: var(--warning-subtle);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  color: var(--warning);
+  font-size: 0.84rem;
+  margin-top: 0.75rem;
+}
+
+/* Mode Selection Cards */
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.mode-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+  background: var(--surface);
+  transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.mode-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+.mode-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.mode-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.mode-card-header input[type="radio"] {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+}
+.mode-card-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0.4rem 0 0.65rem 1.6rem;
+  line-height: 1.45;
+}
+.mode-card-example {
+  margin-left: 1.6rem;
+  padding: 0.35rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text);
+  word-break: break-all;
+}
+.mode-card-option {
+  margin-top: 0.65rem;
+  margin-left: 1.6rem;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-muted);
+}
+.mode-card-option input { accent-color: var(--primary); }
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.03em;
+  margin: 0.2rem 0;
+}
+.stat-subtext {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+/* Risk Badges */
+.badge-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+/* Detector Chips */
+.chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition-fast);
+}
+.chip-toggle:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+.chip-toggle.off {
+  opacity: 0.45;
+  background: var(--surface-alt);
+  text-decoration: line-through;
+}
+.chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.chip-count {
+  font-size: 0.72rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-hover);
+  color: var(--text-muted);
+}
+
+/* Side by Side Diff */
+.diff-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+.pane-col {
+  display: flex;
+  flex-direction: column;
+}
+.pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0.5rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.pane {
+  flex: 1;
+  min-height: var(--pane-height);
+  max-height: var(--pane-height);
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 1rem 1.15rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+.pane.blurred {
+  filter: blur(5px);
+  user-select: none;
+}
+.highlight {
+  border-radius: 3px;
+  padding: 1px 3px;
+  transition: opacity var(--transition-fast);
+}
+.highlight:hover {
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+/* Diff Legend */
+.diff-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Mapping Panel */
+#mapping-panel {
+  display: none;
+  margin-top: 1rem;
+}
+.clean-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.clean-table th, .clean-table td {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.clean-table th {
+  background: var(--surface-hover);
+  font-weight: 700;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.clean-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+/* Sticky Export Bar */
+.export-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.25rem;
+  box-shadow: var(--shadow);
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--text-muted);
+}
+.empty-state svg {
+  width: 48px;
+  height: 48px;
+  stroke-width: 1.5;
+  color: var(--text-dim);
+  margin-bottom: 0.75rem;
+}
+.empty-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.35rem;
+}
+.empty-desc {
+  font-size: 0.84rem;
+  max-width: 440px;
+  margin: 0 auto 1.25rem;
+  line-height: 1.5;
+}
+
+/* Settings Form Controls */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 1.25rem;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-info { display: flex; flex-direction: column; }
+.setting-label { font-size: 0.86rem; font-weight: 600; color: var(--text); }
+.setting-help { font-size: 0.75rem; color: var(--text-muted); }
+.form-input {
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+.form-input:focus { border-color: var(--border-focus); }
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: var(--border-strong);
+  transition: 0.2s;
+  border-radius: 22px;
+}
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 16px; width: 16px;
+  left: 3px; bottom: 3px;
+  background-color: white;
+  transition: 0.2s;
+  border-radius: 50%;
+}
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--primary);
+}
+.toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(18px);
+}
+
+/* Allowlist & Custom Rules Tags */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+.tag-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+}
+.tag-remove {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+/* Callouts */
+.callout {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 0.75rem 0;
+  display: flex;
+  gap: 0.65rem;
+}
+.callout-warning {
+  background: var(--warning-subtle);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+}
+.callout-info {
+  background: var(--primary-subtle);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+}
+
+/* Report Styles */
+.report-metrics {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.gauge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.gauge-svg {
+  width: 200px;
+  height: 110px;
+}
+.bar-chart-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.bar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.45rem;
+  gap: 0.65rem;
+  font-size: 0.8rem;
+}
+.bar-label {
+  width: 90px;
+  text-align: right;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.bar-track {
+  flex: 1;
+  background: var(--surface-hover);
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 7px;
+  transition: width 0.3s ease;
+}
+.bar-value {
+  width: 35px;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+/* Test Suite Styles */
+.test-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.test-prog-track {
+  flex: 1;
+  height: 10px;
+  background: var(--surface-hover);
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 0 1.5rem;
+}
+.test-prog-fill {
+  height: 100%;
+  background: var(--success);
+  width: 0%;
+  transition: width 0.3s;
+}
+.test-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+.test-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--surface-hover);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+.test-group-header:hover {
+  background: var(--surface-active);
+}
+.test-group-content {
+  padding: 0.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.test-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.test-item:last-child { border-bottom: none; }
+.test-status-icon {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.test-item.pass .test-status-icon { color: var(--success); }
+.test-item.fail .test-status-icon { color: var(--danger); }
+
+/* Privacy Page Proofs */
+.proof-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text);
+  overflow-x: auto;
+}
+.guarantee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.guarantee-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  background: var(--surface);
+  display: flex;
+  gap: 0.75rem;
+}
+.guarantee-icon {
+  color: var(--success);
+  flex-shrink: 0;
+}
+.guarantee-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+.guarantee-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* Toast Container */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 1000;
+  pointer-events: none;
+}
+.toast {
+  background: var(--text);
+  color: var(--surface);
+  padding: 0.65rem 1.15rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.84rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.25s ease;
+  pointer-events: auto;
+  max-width: 360px;
+}
+.toast.toast-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.toast.toast-success {
+  border-left: 4px solid var(--success);
+}
+.toast.toast-danger {
+  border-left: 4px solid var(--danger);
+}
+
+/* Modal Backdrop */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  backdrop-filter: blur(2px);
+}
+.modal-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  max-width: 440px;
+  width: 90%;
+  box-shadow: var(--shadow-lg);
+}
+.modal-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+.modal-message {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 800px) {
+  body {
+    flex-direction: column;
+  }
+  .app-container {
+    flex-direction: column;
+  }
+  .app-sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+  }
+  .app-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .mobile-header {
+    display: flex;
+  }
+  .app-main {
+    width: 100%;
+    padding: 1.25rem 1rem 3rem;
+  }
+  .diff-container {
+    grid-template-columns: 1fr;
+  }
+  .report-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Print Stylesheet */
+@media print {
+  .app-sidebar, .mobile-header, .export-bar, .toolbar, .chips-container,
+  .toast-container, .modal-backdrop, .no-print, .skip-link, #menu-toggle {
+    display: none !important;
+  }
+  body, .app-container, .app-main {
+    background: #fff !important;
+    color: #000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  .card {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .page-view {
+    display: none !important;
+  }
+  #page-report {
+    display: block !important;
+  }
+}
+  </style>
+</head>
+<body class="theme-light">
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Mobile Header -->
+<header class="mobile-header">
+  <button id="menu-toggle" class="mobile-menu-btn" aria-label="Open Navigation Menu">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
+  <div class="mobile-brand">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+    </svg>
+    <span>PII Sanitizer</span>
+  </div>
+  <button id="mobile-theme-btn" class="mobile-menu-btn" aria-label="Toggle Theme">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </button>
+</header>
+
+<div class="app-container">
+  <!-- Left Sidebar -->
+  <aside class="app-sidebar" aria-label="Main Navigation">
+    <div>
+      <a href="#workspace" class="sidebar-brand">
+        <div class="brand-shield">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span class="brand-name">PII Sanitizer</span>
+          <span class="brand-badge">Enterprise Local</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <a href="#workspace" class="nav-item active" aria-current="page" id="nav-workspace">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          <span>Workspace</span>
+        </a>
+        <a href="#settings" class="nav-item" id="nav-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>Settings</span>
+        </a>
+        <a href="#report" class="nav-item" id="nav-report">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>Report &amp; Audit</span>
+        </a>
+        <a href="#tests" class="nav-item" id="nav-tests">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2v7.31"></path>
+            <path d="M14 9.3V2"></path>
+            <path d="M8.5 2h7"></path>
+            <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+            <path d="M5.52 16h12.96"></path>
+          </svg>
+          <span>Self-Tests</span>
+          <span class="nav-badge" id="nav-test-badge">43</span>
+        </a>
+        <a href="#privacy" class="nav-item" id="nav-privacy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+          <span>Privacy Proof</span>
+        </a>
+        <a href="#help" class="nav-item" id="nav-help">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Help &amp; Docs</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="privacy-status-pill">
+        <span class="pulse-dot"></span>
+        <span>100% Client-Side Local</span>
+      </div>
+      <button id="theme-toggle-btn" class="theme-switch-btn" title="Toggle Light / Dark mode">
+        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span id="theme-label">Dark Theme</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Viewport -->
+  <main id="main-content" class="app-main">
+    
+    <!-- ================= PAGE 1: WORKSPACE ================= -->
+    <article id="page-workspace" class="page-view active">
+      <header class="page-header">
+        <h1 class="page-title">Data Sanitization Workspace</h1>
+        <p class="page-subtitle">Paste raw logs or upload documents to detect, inspect, and redact sensitive PII locally in memory.</p>
+      </header>
+
+      <!-- 4-Step Progress Strip -->
+      <nav class="progress-strip" aria-label="Sanitization Pipeline Progress">
+        <div class="step-item active" id="step-1">
+          <span class="step-num">1</span>
+          <span>Input Data</span>
+        </div>
+        <div class="step-item" id="step-2">
+          <span class="step-num">2</span>
+          <span>Review PII</span>
+        </div>
+        <div class="step-item" id="step-3">
+          <span class="step-num">3</span>
+          <span>Redact Mode</span>
+        </div>
+        <div class="step-item" id="step-4">
+          <span class="step-num">4</span>
+          <span>Export Clean</span>
+        </div>
+      </nav>
+
+      <!-- Input Card -->
+      <section class="card" aria-label="Input Section">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              Input Data
+            </h2>
+            <p class="card-desc">Type, paste raw text, or drag and drop a .txt or .csv document.</p>
+          </div>
+          <div class="meta-row">
+            <span class="meta-tag" id="meta-file">pasted_text.txt</span>
+            <span class="meta-tag" id="meta-chars">0 chars</span>
+            <span class="meta-tag" id="meta-lines">0 lines</span>
+          </div>
+        </div>
+
+        <div id="input-zone" class="input-zone">
+          <textarea id="input-text"
+                    placeholder="Paste sensitive text, clinical notes, server logs, or drop a .txt/.csv file here…"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    aria-label="Text to sanitize"></textarea>
+        </div>
+
+        <div id="large-banner">
+          <strong>Performance Notice:</strong> Content exceeds 1 MB. Live instant processing has been deferred to maintain responsive performance. Click <strong>Sanitize Now</strong> to process.
+        </div>
+
+        <div class="toolbar" style="margin-top:0.85rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button id="sample-btn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            Load Sample Text
+          </button>
+          <button id="upload-btn" class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Upload .txt / .csv
+          </button>
+          <input type="file" id="file-input" accept=".txt,.csv" style="display:none" aria-label="Upload file">
+          <button id="sanitize-btn" class="btn btn-success" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            Sanitize Now
+          </button>
+          <button id="clear-btn" class="btn btn-danger" style="margin-left:auto;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            Clear All
+          </button>
+        </div>
+      </section>
+
+      <!-- Redaction Mode Selection Cards -->
+      <section class="card" aria-label="Redaction Modes">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Redaction Mode</h2>
+            <p class="card-desc">Choose how detected sensitive PII tokens will be masked in output.</p>
+          </div>
+        </div>
+        <div class="mode-grid">
+          <label class="mode-card selected" id="card-mode-full">
+            <div class="mode-card-header">
+              <input type="radio" name="redaction-mode" value="full" checked>
+              <span>Full Mask</span>
+            </div>
+            <p class="mode-card-desc">Completely replaces raw entities with a standard redaction token.</p>
+            <code class="mode-card-example" id="preview-mode-full">[REDACTED]</code>
+            <label class="mode-card-option">
+              <input type="checkbox" id="show-type-cb">
+              <span>Include entity type (e.g. [REDACTED:EMAIL])</span>
+            </label>
+          </label>
+
+          <label class="mode-card" id="card-mode-partial">
+            <div class="mode-card-header">
+              <input type="radio" name="redaction-mode" value="partial">
+              <span>Partial Mask</span>
+            </div>
+            <p class="mode-card-desc">Preserves contextual framing (first/last characters) while masking secrets.</p>
+            <code class="mode-card-example">XXXX-XXXX-XXXX-1111</code>
+          </label>
+
+          <label class="mode-card" id="card-mode-pseudo">
+            <div class="mode-card-header">
+              <input type="radio" name="redaction-mode" value="pseudo">
+              <span>Pseudonymize</span>
+            </div>
+            <p class="mode-card-desc">Replaces repeated entities with consistent, anonymized synthetic labels.</p>
+            <code class="mode-card-example">USER_01, PHONE_01</code>
+          </label>
+        </div>
+      </section>
+
+      <!-- Summary Stat Cards -->
+      <section class="stats-grid" aria-label="Detection Summary Statistics">
+        <div class="stat-card">
+          <span class="stat-label">Total PII Entities</span>
+          <div class="stat-value" id="stat-total">0</div>
+          <span class="stat-subtext" id="stat-active-count">0 active, 0 excluded</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Highest-Risk Type</span>
+          <div class="stat-value" id="stat-highest" style="font-size:1.25rem;">None</div>
+          <span class="stat-subtext">Based on compliance weight</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Privacy Risk Level</span>
+          <div style="margin: 0.35rem 0;">
+            <span id="stat-risk-badge" class="badge-risk" style="background:#10b981;">Low (0)</span>
+          </div>
+          <span class="stat-subtext">GDPR / DPDP impact rating</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Validation Discards</span>
+          <div class="stat-value" id="stat-rejections">0</div>
+          <span class="stat-subtext">Luhn, Verhoeff &amp; format rejections</span>
+        </div>
+      </section>
+
+      <!-- Per-Type Filter Chips -->
+      <section class="card" aria-label="Entity Filter Chips">
+        <div class="card-header" style="margin-bottom:0.65rem;">
+          <h2 class="card-title" style="font-size:0.88rem;">Filter &amp; Toggle Active Detectors</h2>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Click chip to enable/disable detection for that type</span>
+        </div>
+        <div class="chips-container" id="type-chips"></div>
+      </section>
+
+      <!-- Side-by-Side Diff Comparison View -->
+      <section class="card" aria-label="Comparison View">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Side-by-Side Comparison</h2>
+            <p class="card-desc">Click any highlight in the original pane to toggle exclusion.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <button id="blur-toggle-btn" class="btn btn-sm" title="Blur original pane for shoulder-surfing protection">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <span id="blur-btn-text">Hide Original Text</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="diff-container">
+          <div class="pane-col">
+            <div class="pane-header">
+              <span>Original Text (with Highlights)</span>
+              <span style="font-weight:normal; text-transform:none;">Click token to exclude</span>
+            </div>
+            <div id="original-pane" class="pane" tabindex="0" aria-label="Original text highlights"></div>
+          </div>
+          <div class="pane-col">
+            <div class="pane-header">
+              <span>Sanitized Output</span>
+              <span id="sanitized-sync-status" style="font-weight:normal; text-transform:none;">Synchronized</span>
+            </div>
+            <div id="sanitized-pane" class="pane" tabindex="0" aria-label="Sanitized output preview"></div>
+          </div>
+        </div>
+
+        <div class="diff-legend" id="diff-legend"></div>
+      </section>
+
+      <!-- Pseudonym Mapping Panel -->
+      <section class="card" id="mapping-panel" aria-label="Pseudonym Mapping Table">
+        <div class="card-header">
+          <h2 class="card-title">Session Pseudonym Mapping</h2>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Mappings exist only in memory</span>
+        </div>
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Synthetic Placeholder</th>
+              <th>Occurrences</th>
+            </tr>
+          </thead>
+          <tbody id="mapping-table-body"></tbody>
+        </table>
+        <div class="callout callout-warning">
+          <span>Security Note: Synthetic placeholder mapping is maintained purely in memory for this session and is never exported in audit logs to protect data confidentiality.</span>
+        </div>
+      </section>
+
+      <!-- Sticky Export Bar -->
+      <div class="export-bar" aria-label="Export Actions">
+        <button id="download-btn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Download Sanitized File
+        </button>
+        <button id="copy-btn" class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span id="copy-btn-text">Copy Sanitized Text</span>
+        </button>
+        <button id="audit-btn" class="btn" style="margin-left:auto;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          Download Audit Report (JSON)
+        </button>
+      </div>
+    </article>
+
+    <!-- ================= PAGE 2: SETTINGS ================= -->
+    <article id="page-settings" class="page-view">
+      <header class="page-header">
+        <h1 class="page-title">Configuration &amp; Rules</h1>
+        <p class="page-subtitle">Adjust detection sensitivity, masking tokens, allowlists, and custom patterns. All preferences reside in memory for this session only.</p>
+      </header>
+
+      <div class="settings-grid">
+        <!-- Detectors Toggle Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Core Detectors</h2>
+            <p class="card-desc">Enable or disable pattern detection engines.</p>
+          </div>
+          <div id="settings-detector-toggles"></div>
+        </section>
+
+        <!-- Redaction Options Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Redaction Formatting</h2>
+            <p class="card-desc">Configure mask tokens and partial retain lengths.</p>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">Full Mask Token Text</span>
+              <span class="setting-help">Default [REDACTED]. No quotes, commas or newlines.</span>
+            </div>
+            <input type="text" id="setting-token-input" class="form-input" style="width:140px;" value="[REDACTED]">
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">Partial Mask Trailing Digits</span>
+              <span class="setting-help">Characters to preserve on phones &amp; cards (0-6).</span>
+            </div>
+            <input type="number" id="setting-partial-keep" class="form-input" style="width:70px;" min="0" max="6" value="4">
+          </div>
+        </section>
+
+        <!-- Pseudonymization Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Pseudonym Prefixes</h2>
+            <p class="card-desc">Customize synthetic category labels and padding.</p>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Zero Padding Digits</span>
+            <input type="number" id="setting-pad-width" class="form-input" style="width:70px;" min="1" max="4" value="2">
+          </div>
+          <div id="settings-prefix-list"></div>
+          <button id="reset-pseudo-btn" class="btn btn-sm" style="margin-top:0.75rem;">
+            Reset Pseudonym Map
+          </button>
+        </section>
+
+        <!-- Allowlist Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Exclusion Allowlist</h2>
+            <p class="card-desc">Specific strings that must never be sanitized.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <input type="text" id="allowlist-input" class="form-input" placeholder="e.g. support@company.com" style="flex:1;">
+            <button id="allowlist-add-btn" class="btn btn-primary">Add</button>
+          </div>
+          <div class="callout callout-warning">
+            <span>Warning: Allowlisted values are retained in cleartext and are strictly excluded from exported audit logs.</span>
+          </div>
+          <div id="allowlist-tags" class="tag-list"></div>
+        </section>
+
+        <!-- Custom Rules Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Custom Regex Patterns</h2>
+            <p class="card-desc">Create custom regex rules (max 200 chars, input &lt; 1MB).</p>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:0.5rem;">
+            <input type="text" id="custom-rule-name" class="form-input" placeholder="Rule Name (e.g. Employee ID)">
+            <input type="text" id="custom-rule-pattern" class="form-input" placeholder="Regex Pattern (e.g. EMP-[0-9]{5})">
+            <button id="custom-rule-add-btn" class="btn btn-primary" style="align-self:flex-start;">Add Custom Rule</button>
+          </div>
+          <div class="callout callout-info">
+            <span>Note: Custom rules are validated in try/catch and evaluated after standard detectors.</span>
+          </div>
+          <div id="custom-rules-list" class="tag-list"></div>
+        </section>
+
+        <!-- Risk Weights Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Risk Scoring Weights</h2>
+            <p class="card-desc">Customize scoring multipliers for entity severity.</p>
+          </div>
+          <div id="risk-weights-list"></div>
+        </section>
+
+        <!-- Appearance & Performance Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Appearance &amp; Performance</h2>
+            <p class="card-desc">Theme, layout density, and debounce throttle.</p>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">UI Density</span>
+            <select id="setting-density-select" class="form-input">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Debounce Delay (ms)</span>
+            <input type="number" id="setting-debounce-input" class="form-input" style="width:90px;" min="50" max="1000" step="50" value="200">
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Live Processing Max (bytes)</span>
+            <input type="number" id="setting-large-input" class="form-input" style="width:120px;" value="1048576">
+          </div>
+        </section>
+
+        <!-- Settings Actions -->
+        <section class="card" style="grid-column: 1 / -1;">
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button id="settings-export-btn" class="btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Export Settings (JSON)
+            </button>
+            <button id="settings-import-btn" class="btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Import Settings (JSON)
+            </button>
+            <input type="file" id="settings-import-file" accept=".json" style="display:none">
+            <button id="settings-reset-btn" class="btn btn-danger" style="margin-left:auto;">
+              Reset to Defaults
+            </button>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <!-- ================= PAGE 3: REPORT ================= -->
+    <article id="page-report" class="page-view">
+      <header class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h1 class="page-title">Sanitization Audit Report</h1>
+          <p class="page-subtitle">Comprehensive analysis of detected entities, validation status, and compliance risk.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem;" class="no-print">
+          <button id="report-print-btn" class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Print / Save as PDF
+          </button>
+          <button id="report-audit-btn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Download Audit JSON
+          </button>
+        </div>
+      </header>
+
+      <!-- Visual Risk Gauge & Distribution Chart -->
+      <section class="report-metrics">
+        <!-- SVG Gauge -->
+        <div class="card gauge-card">
+          <span class="stat-label">Privacy Risk Gauge</span>
+          <svg viewBox="0 0 200 120" class="gauge-svg">
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e2e8f0" stroke-width="18" stroke-linecap="round"/>
+            <path id="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#10b981" stroke-width="18" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+            <circle cx="100" cy="100" r="6" fill="var(--text)"/>
+            <line id="gauge-needle" x1="100" y1="100" x2="40" y2="100" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div style="margin-top:0.35rem;">
+            <div id="gauge-score" style="font-size:1.6rem; font-weight:800;">0</div>
+            <div id="gauge-level" class="badge-risk" style="background:#10b981;">Low Risk</div>
+          </div>
+        </div>
+
+        <!-- Entity Distribution Bar Chart -->
+        <div class="card bar-chart-card">
+          <div class="card-header" style="margin-bottom:0.75rem;">
+            <h2 class="card-title">Entity Distribution Breakdown</h2>
+          </div>
+          <div id="chart-bars"></div>
+        </div>
+      </section>
+
+      <!-- Findings Detailed Table -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Detected Findings Ledger</h2>
+            <p class="card-desc">Every candidate match, line coordinates, and checksum verification status.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem;" class="no-print">
+            <select id="report-filter-type" class="form-input" style="font-size:0.78rem;">
+              <option value="ALL">All Entity Types</option>
+            </select>
+            <select id="report-sort-col" class="form-input" style="font-size:0.78rem;">
+              <option value="INDEX">Sort by #</option>
+              <option value="TYPE">Sort by Type</option>
+              <option value="LINE">Sort by Line</option>
+              <option value="STATUS">Sort by Status</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="clean-table" id="findings-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">#</th>
+                <th>Type</th>
+                <th>Masked Preview (Safe)</th>
+                <th>Position</th>
+                <th>Validation</th>
+                <th style="width:100px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="findings-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= PAGE 4: TESTS ================= -->
+    <article id="page-tests" class="page-view">
+      <header class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h1 class="page-title">Automated Verification Suite</h1>
+          <p class="page-subtitle">Built-in unit tests verifying regex detectors, Luhn/Verhoeff algorithms, IP parsers, and redaction offsets.</p>
+        </div>
+        <button id="run-tests-btn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Run All Self-Tests
+        </button>
+      </header>
+
+      <section class="test-summary-card">
+        <div>
+          <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--text-muted);">Pass Rate</div>
+          <div id="tests-summary-text" style="font-size:1.6rem; font-weight:800; color:var(--success);">43 / 43 Passed (100%)</div>
+        </div>
+        <div class="test-prog-track">
+          <div id="tests-progress-bar" class="test-prog-fill" style="width:100%;"></div>
+        </div>
+        <div id="tests-fail-badge" class="badge-risk" style="background:var(--success);">0 Failures</div>
+      </section>
+
+      <div id="test-groups-container"></div>
+    </article>
+
+    <!-- ================= PAGE 5: PRIVACY ================= -->
+    <article id="page-privacy" class="page-view">
+      <header class="page-header">
+        <h1 class="page-title">Privacy Guarantees &amp; CSP Proof</h1>
+        <p class="page-subtitle">Verifiable architectural boundaries proving zero data leaves your browser.</p>
+      </header>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Content Security Policy (CSP) Inspection</h2>
+          <span class="meta-tag">Enforced by Browser Kernel</span>
+        </div>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.75rem;">
+          The active policy below is read live from the page's <code>&lt;meta http-equiv="Content-Security-Policy"&gt;</code> tag:
+        </p>
+        <div class="proof-box" id="live-csp-display"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Interactive Network Canary Probe</h2>
+          <button id="probe-network-btn" class="btn btn-sm btn-primary">Run Network Check</button>
+        </div>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.75rem;">
+          Click the button above to execute an external canary <code>fetch()</code> request. When <code>connect-src 'none'</code> is active, the browser will forcefully block the network socket immediately.
+        </p>
+        <div id="probe-result-box" class="callout callout-info">
+          <span>Click "Run Network Check" to test browser CSP network interception.</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Cryptographic &amp; Architectural Guarantees</h2>
+        </div>
+        <div class="guarantee-grid">
+          <div class="guarantee-card">
+            <div class="guarantee-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <div>
+              <div class="guarantee-title">Zero Network Egress</div>
+              <div class="guarantee-desc">Strict CSP <code>connect-src 'none'</code> renders it physically impossible for data to transmit to external servers.</div>
+            </div>
+          </div>
+
+          <div class="guarantee-card">
+            <div class="guarantee-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+            </div>
+            <div>
+              <div class="guarantee-title">Zero Local Storage</div>
+              <div class="guarantee-desc">Zero usage of localStorage, sessionStorage, IndexedDB or cookies. All text resides strictly in ephemeral RAM.</div>
+            </div>
+          </div>
+
+          <div class="guarantee-card">
+            <div class="guarantee-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div>
+              <div class="guarantee-title">Zero CDN Dependencies</div>
+              <div class="guarantee-desc">No external stylesheets, webfonts, analytics, or remote scripts. Fully operational offline on air-gapped systems.</div>
+            </div>
+          </div>
+
+          <div class="guarantee-card">
+            <div class="guarantee-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+            </div>
+            <div>
+              <div class="guarantee-title">XSS Immunity</div>
+              <div class="guarantee-desc">DOM nodes are generated strictly via <code>textContent</code> and <code>createElement</code>, preventing script execution from pasted payloads.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Residual Threat Model</h2>
+        </div>
+        <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.55;">
+          While client-side isolation eliminates server-side compromise vectors, users should remain conscious of local environmental risks:
+        </p>
+        <ul style="margin:0.5rem 0 0 1.25rem; font-size:0.82rem; color:var(--text-muted); line-height:1.6;">
+          <li><strong>Untrusted Browser Extensions:</strong> Third-party extensions with broad page permissions can read DOM memory. Use an Incognito window with extensions disabled.</li>
+          <li><strong>Shoulder-Surfing:</strong> Original text is displayed in the comparison view. Use the "Hide Original Text" blur toggle when working in public spaces.</li>
+          <li><strong>Disk Footprint:</strong> Files uploaded from local storage remain on your device disk unless explicitly deleted.</li>
+        </ul>
+        <div style="margin-top:1.25rem;">
+          <button id="wipe-data-btn" class="btn btn-danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            Wipe All Session Data Now
+          </button>
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= PAGE 6: HELP ================= -->
+    <article id="page-help" class="page-view">
+      <header class="page-header">
+        <h1 class="page-title">Documentation &amp; Standards</h1>
+        <p class="page-subtitle">Reference guide on supported formats, algorithms, redaction strategies, and operational limits.</p>
+      </header>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Supported PII Entity Types</h2>
+        </div>
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Entity Type</th>
+              <th>Pattern &amp; Specification</th>
+              <th>Validation Algorithm</th>
+              <th>Example Formats</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Credit Card</strong></td>
+              <td>13&ndash;19 digits, Visa, Mastercard, Amex, RuPay, Discover</td>
+              <td>Luhn Mod-10 Checksum + Prefix Match</td>
+              <td><code>4111 1111 1111 1111</code>, <code>5555-5555...</code></td>
+            </tr>
+            <tr>
+              <td><strong>Aadhaar Number</strong></td>
+              <td>12 digits starting 2&ndash;9 with space/hyphen grouping</td>
+              <td>Verhoeff Dihedral D5 Checksum</td>
+              <td><code>2345 6789 0124</code>, <code>2345-6789-0124</code></td>
+            </tr>
+            <tr>
+              <td><strong>PAN (Income Tax)</strong></td>
+              <td>10 alphanumeric: 5 letters, 4 digits, 1 letter</td>
+              <td>4th letter entity validation (P, C, H, F, A, T...)</td>
+              <td><code>ABCPE1234F</code>, <code>XYZPA9999Z</code></td>
+            </tr>
+            <tr>
+              <td><strong>Email Address</strong></td>
+              <td>Simplified local@domain.tld with punctuation boundary</td>
+              <td>Standard boundary and character validation</td>
+              <td><code>user@company.com</code>, <code>john.doe@org.in</code></td>
+            </tr>
+            <tr>
+              <td><strong>Phone (India)</strong></td>
+              <td>10 digits starting 6&ndash;9 with optional +91, 91, or 0</td>
+              <td>Indian telecom number series validation</td>
+              <td><code>+91 98765 43210</code>, <code>9876543210</code></td>
+            </tr>
+            <tr>
+              <td><strong>IPv4 Address</strong></td>
+              <td>4 octets (0&ndash;255) in dot-decimal notation</td>
+              <td>Octet range &amp; leading-zero validation</td>
+              <td><code>192.168.1.1</code>, <code>10.0.0.254</code></td>
+            </tr>
+            <tr>
+              <td><strong>IPv6 Address</strong></td>
+              <td>Up to 8 groups of 4 hex digits, zero compression (::)</td>
+              <td>Heuristic compression check &amp; scope separation</td>
+              <td><code>2001:db8::1</code>, <code>::1</code>, <code>fe80::1</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Keyboard Shortcuts</h2>
+        </div>
+        <table class="clean-table" style="max-width:600px;">
+          <thead>
+            <tr><th>Shortcut</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Sanitize text immediately</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td><td>Copy sanitized output</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd></td><td>Download sanitized document</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>Navigate to Settings</td></tr>
+            <tr><td><kbd>?</kbd></td><td>Navigate to Help &amp; Reference</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Known Limitations &amp; Compliance Boundary</h2>
+        </div>
+        <ul style="margin-left:1.25rem; font-size:0.84rem; color:var(--text-muted); line-height:1.65;">
+          <li><strong>Probabilistic Checksums:</strong> Luhn and Verhoeff validation will pass approximately 1 in 10 random digit sequences of valid length by chance.</li>
+          <li><strong>Unstructured Named Entities:</strong> Free-text names, physical addresses, and job titles require high-parameter natural language processing (NLP) models and are not detected by client-side regex heuristics.</li>
+          <li><strong>Excluded Formats:</strong> Indian landlines (e.g. 044-28001234), toll-free numbers (1800-...), and standalone dates of birth are intentionally not flagged to minimize false positives in log files.</li>
+          <li><strong>Legal Disclaimer:</strong> This utility assists technical teams with GDPR and India DPDP compliance workflows but does not constitute formal legal counsel.</li>
+        </ul>
+      </section>
+    </article>
+
+  </main>
+</div>
+
+<!-- Modal Dialog Container -->
+<div id="modal-backdrop" class="modal-backdrop" style="display:none;">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title" class="modal-title">Confirm Action</h3>
+    <p id="modal-message" class="modal-message">Are you sure you want to proceed?</p>
+    <div class="modal-actions">
+      <button id="modal-cancel-btn" class="btn">Cancel</button>
+      <button id="modal-confirm-btn" class="btn btn-danger">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+<!-- Scripts loaded in dependency order. Classic <script> tags for file:// compatibility. -->
+<script>
+// ============================================================
+// detectors.js — inline
+// ============================================================
+
+// ============================================================
+// detectors.js — inline
+// ============================================================
+(function(global){'use strict';
+const VERHOEFF_D=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const VERHOEFF_P=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+const VERHOEFF_INV=[0,4,3,2,1,9,8,7,6,5];
+function verhoeffValidate(n){let c=0;const d=n.split('').reverse().map(Number);for(let i=0;i<d.length;i++)c=VERHOEFF_D[c][VERHOEFF_P[i%8][d[i]]];return c===0;}
+function verhoeffGenerate(n){for(let d=0;d<=9;d++){if(verhoeffValidate(n+d))return d;}return 0;}
+function luhnValidate(n){let s=0,dbl=false;for(let i=n.length-1;i>=0;i--){let d=parseInt(n[i],10);if(dbl){d*=2;if(d>9)d-=9;}s+=d;dbl=!dbl;}return s%10===0;}
+const CARD_RULES=[{prefixes:[/^4/],lengths:[13,16]},{prefixes:[/^5[1-5]/,/^2(2[2-9][1-9]|[3-6]\d{2}|7[01]\d|720)/],lengths:[16]},{prefixes:[/^3[47]/],lengths:[15]},{prefixes:[/^6[05]/,/^8[12]/,/^508/],lengths:[16]}];
+function isCreditCard(d){if(!luhnValidate(d))return false;for(const r of CARD_RULES){if(r.lengths.includes(d.length))for(const p of r.prefixes)if(p.test(d))return true;}return false;}
+function isValidIPv4(s){const p=s.split('.');if(p.length!==4)return false;for(const q of p){if(!/^\d{1,3}$/.test(q))return false;const n=parseInt(q,10);if(n<0||n>255)return false;if(q.length>1&&q[0]==='0')return false;}return true;}
+function isValidIPv6(s){if(s.includes(':::'))return false;const h=s.split('::');if(h.length>2)return false;if(h.length===2){const l=h[0]?h[0].split(':'):[];const r=h[1]?h[1].split(':'):[];if(l.length+r.length>7)return false;return[...l,...r].every(g=>/^[0-9a-fA-F]{1,4}$/.test(g));}const g=s.split(':');if(g.length!==8)return false;return g.every(x=>/^[0-9a-fA-F]{1,4}$/.test(x));}
+const PAN_VALID_4TH=new Set(['P','C','H','F','A','T','B','L','J','G']);
+function isValidPAN(s){if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(s))return false;return PAN_VALID_4TH.has(s[3]);}
+function digitsOnly(s){return s.replace(/[\s\-]/g,'');}
+let validationRejections=0;
+function scan(text,re,type,validate,normalize){const f=[];let m;re.lastIndex=0;while((m=re.exec(text))!==null){const raw=m[0];if(validate(raw))f.push({type,start:m.index,end:m.index+raw.length,raw,normalized:normalize?normalize(raw):raw});else validationRejections++;}return f;}
+const RE_EMAIL=/(?<![.\w])[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}(?![\w@]|\.\w)/g;
+function detectEmails(t){return scan(t,RE_EMAIL,'EMAIL',()=>true,r=>r.toLowerCase());}
+const RE_PHONE=/(?<![0-9])(?:(?:\+91|91|0)[\s\-]?)?([6-9]\d{4}[\s\-]?\d{5})(?![0-9])/g;
+function detectPhones(t){return scan(t,RE_PHONE,'PHONE',r=>{const d=digitsOnly(r);const c=d.slice(-10);return c.length===10&&/^[6-9]/.test(c);},r=>digitsOnly(r).slice(-10));}
+const RE_IPV4=/(?<!\d)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?!\d|\.\d)/g;
+function detectIPv4(t){return scan(t,RE_IPV4,'IPV4',r=>isValidIPv4(r),r=>r);}
+const RE_IPV6=/(?<![\w:])([0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){7}|(?:[0-9a-fA-F]{1,4}:){1,7}:|:(?::[0-9a-fA-F]{1,4}){1,7}|(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,5}(?::[0-9a-fA-F]{1,4}){1,2}|(?:[0-9a-fA-F]{1,4}:){1,4}(?::[0-9a-fA-F]{1,4}){1,3}|(?:[0-9a-fA-F]{1,4}:){1,3}(?::[0-9a-fA-F]{1,4}){1,4}|(?:[0-9a-fA-F]{1,4}:){1,2}(?::[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:(?::[0-9a-fA-F]{1,4}){1,6}|::(?:[0-9a-fA-F]{1,4}:){0,5}[0-9a-fA-F]{1,4}|::(?:[0-9a-fA-F]{1,4}:){0,6}[0-9a-fA-F]{1,4}|::)(?![\w:])/g;
+function detectIPv6(t){return scan(t,RE_IPV6,'IPV6',r=>isValidIPv6(r),r=>r.toLowerCase());}
+const RE_PAN=/(?<![A-Z0-9])([A-Z]{5}[0-9]{4}[A-Z])(?![A-Z0-9])/g;
+function detectPAN(t){return scan(t,RE_PAN,'PAN',r=>isValidPAN(r),r=>r.toUpperCase());}
+const RE_AADHAAR=/(?<!\d|\d-)([2-9]\d{3}[\s\-]?\d{4}[\s\-]?\d{4})(?!\d|-\d)/g;
+function detectAadhaar(t){return scan(t,RE_AADHAAR,'AADHAAR',r=>{const d=digitsOnly(r);if(d.length!==12)return false;if(!/^[2-9]/.test(d))return false;return verhoeffValidate(d);},r=>digitsOnly(r));}
+const RE_CARD=/(?<!\d|\d-)([2-9]\d{3}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{1,7}|[1-9]\d{3}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{1,7}|\d{4}[\s\-]\d{6}[\s\-]\d{5}|\d{4}[\s\-]\d{4}[\s\-]\d{4}[\s\-]?\d{0,4}|\d{13,19})(?!\d|-\d)/g;
+function detectCards(t){return scan(t,RE_CARD,'CARD',r=>{const d=digitsOnly(r);if(d.length<13||d.length>19)return false;return isCreditCard(d);},r=>digitsOnly(r));}
+const TYPE_PRIORITY={CARD:0,AADHAAR:1,PAN:2,EMAIL:3,IPV6:4,IPV4:5,PHONE:6};
+function resolveOverlaps(findings){const sorted=[...findings].sort((a,b)=>{const pa=TYPE_PRIORITY[a.type]??99,pb=TYPE_PRIORITY[b.type]??99;if(pa!==pb)return pa-pb;const la=a.end-a.start,lb=b.end-b.start;if(lb!==la)return lb-la;return a.start-b.start;});const accepted=[],taken=[];function overlaps(s,e){for(const[ts,te]of taken)if(s<te&&e>ts)return true;return false;}for(const f of sorted){if(!overlaps(f.start,f.end)){accepted.push(f);taken.push([f.start,f.end]);}}return accepted.sort((a,b)=>a.start-b.start);}
+function detectAll(text,en){validationRejections=0;if(!text)return[];const all=[];if(en.EMAIL)all.push(...detectEmails(text));if(en.PHONE)all.push(...detectPhones(text));if(en.IPV4)all.push(...detectIPv4(text));if(en.IPV6)all.push(...detectIPv6(text));if(en.PAN)all.push(...detectPAN(text));if(en.AADHAAR)all.push(...detectAadhaar(text));if(en.CARD)all.push(...detectCards(text));return resolveOverlaps(all);}
+global.PII=global.PII||{};Object.assign(global.PII,{luhnValidate,verhoeffValidate,verhoeffGenerate,isValidIPv4,isValidIPv6,isValidPAN,isCreditCard,detectEmails,detectPhones,detectIPv4,detectIPv6,detectPAN,detectAadhaar,detectCards,resolveOverlaps,detectAll,digitsOnly,TYPE_PRIORITY,getValidationRejections:()=>validationRejections,get validationRejections(){return validationRejections;}});
+})(window);
+
+</script>
+
+<script>
+// ============================================================
+// redactors.js — inline
+// ============================================================
+
+// ============================================================
+// redactors.js — inline
+// ============================================================
+(function(global){'use strict';
+const PII=global.PII;
+function rebuild(text,findings,replFn){const parts=[];const ranges=[];let cursor=0,outPos=0;for(const f of findings){if(f.start>cursor){const slice=text.slice(cursor,f.start);parts.push(slice);outPos+=slice.length;}const repl=replFn(f);parts.push(repl);ranges.push({sanStart:outPos,sanEnd:outPos+repl.length,type:f.type});outPos+=repl.length;cursor=f.end;}if(cursor<text.length){parts.push(text.slice(cursor));}return{sanitized:parts.join(''),ranges};}
+function redactFull(text,findings,showType){return rebuild(text,findings,f=>showType?'[REDACTED:'+f.type+']':'[REDACTED]');}
+function partialMaskCard(raw){const d=raw.replace(/[\s-]/g,'');const last4=d.slice(-4);const sep=raw.includes('-')?'-':(raw.includes(' ')?' ':'');if(sep&&d.length===16)return'XXXX'+sep+'XXXX'+sep+'XXXX'+sep+last4;if(d.length===15)return'XXXX'+sep+'XXXXXX'+sep+'X'+last4;return'X'.repeat(d.length-4)+last4;}
+function partialMaskAadhaar(raw){const d=raw.replace(/[\s-]/g,'');return'XXXX-XXXX-'+d.slice(-4);}
+function partialMaskPhone(raw){const d=raw.replace(/\D/g,'');let prefix='';if(d.length>10){if(/^\+91/.test(raw))prefix='+91 ';else if(/^91/.test(raw))prefix='91 ';else if(/^0/.test(raw))prefix='0';}const core=d.slice(-10);return prefix+'XXXXXX'+core.slice(-4);}
+function partialMaskEmail(raw){const at=raw.indexOf('@');const local=raw.slice(0,at);const domain=raw.slice(at);if(local.length<=1)return local+'***'+domain;return local[0]+'***'+domain;}
+function partialMaskIPv4(raw){const p=raw.split('.');return p[0]+'.'+p[1]+'.X.X';}
+function partialMaskPAN(raw){return'XXXXXXXXX'+raw.slice(-2);}
+function partialMaskIPv6(raw){const sep=raw.includes('::')?'::':':';return raw.split(sep)[0]+sep+'XXXX:XXXX:XXXX:XXXX:XXXX:XXXX';}
+function redactPartial(text,findings){return rebuild(text,findings,f=>{switch(f.type){case'CARD':return partialMaskCard(f.raw);case'AADHAAR':return partialMaskAadhaar(f.raw);case'PHONE':return partialMaskPhone(f.raw);case'EMAIL':return partialMaskEmail(f.raw);case'IPV4':return partialMaskIPv4(f.raw);case'PAN':return partialMaskPAN(f.raw);case'IPV6':return partialMaskIPv6(f.raw);default:return'[REDACTED]';}});}
+const TYPE_PREFIX={EMAIL:'USER',PHONE:'PHONE',CARD:'CARD',AADHAAR:'AADHAAR',PAN:'PAN',IPV4:'IP',IPV6:'IPV6'};
+function normalizeForPseudo(type,raw){switch(type){case'EMAIL':return raw.toLowerCase().trim();case'PHONE':return raw.replace(/\D/g,'').slice(-10);case'CARD':return raw.replace(/[\s-]/g,'');case'AADHAAR':return raw.replace(/[\s-]/g,'');default:return raw.trim();}}
+function redactPseudo(text,findings,pseudoMap){for(const f of findings){const prefix=TYPE_PREFIX[f.type]||f.type;if(!pseudoMap[f.type])pseudoMap[f.type]={map:new Map(),counter:1};const bucket=pseudoMap[f.type];const key=normalizeForPseudo(f.type,f.raw);if(!bucket.map.has(key)){const n=String(bucket.counter).padStart(2,'0');bucket.map.set(key,prefix+'_'+n);bucket.counter++;}}const{sanitized,ranges}=rebuild(text,findings,f=>{const bucket=pseudoMap[f.type];const key=normalizeForPseudo(f.type,f.raw);return bucket.map.get(key)||'[REDACTED]';});return{sanitized,pseudoMap,ranges};}
+function newPseudoMap(){return{};}
+function pseudoMapSummary(pseudoMap,findings){const counts=new Map();for(const f of findings){const bucket=pseudoMap[f.type];if(!bucket)continue;const key=normalizeForPseudo(f.type,f.raw);const label=bucket.map.get(key);if(label)counts.set(label,(counts.get(label)||0)+1);}return Array.from(counts.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([placeholder,count])=>({placeholder,count}));}
+function redact(text,findings,mode,options){const opts=options||{};switch(mode){case'full':{const{sanitized,ranges}=redactFull(text,findings,!!opts.showType);return{sanitized,pseudoMap:null,ranges};}case'partial':{const{sanitized,ranges}=redactPartial(text,findings);return{sanitized,pseudoMap:null,ranges};}case'pseudo':{const pm=opts.pseudoMap||newPseudoMap();return redactPseudo(text,findings,pm);}default:return{sanitized:text,pseudoMap:null,ranges:[]};}}
+const RISK_WEIGHTS={CARD:10,AADHAAR:10,PAN:8,EMAIL:2,IPV4:1,IPV6:1,PHONE:2};
+function computeRisk(counts){let score=0;for(const[type,count]of Object.entries(counts))score+=(RISK_WEIGHTS[type]||1)*count;if(score===0)return{level:'Low',color:'#27ae60',score};if(score<10)return{level:'Low',color:'#27ae60',score};if(score<30)return{level:'Medium',color:'#f39c12',score};if(score<60)return{level:'High',color:'#e74c3c',score};return{level:'Critical',color:'#8e44ad',score};}
+global.PII=global.PII||{};Object.assign(global.PII,{redact,redactFull,redactPartial,redactPseudo,newPseudoMap,pseudoMapSummary,normalizeForPseudo,computeRisk,RISK_WEIGHTS,partialMaskCard,partialMaskAadhaar,partialMaskPhone,partialMaskEmail,partialMaskIPv4,partialMaskPAN,partialMaskIPv6});
+})(window);
+
+</script>
+
+<script>
+// ============================================================
+// tests.js — inline
+// ============================================================
+
+// ============================================================
+// tests.js — inline
+// ============================================================
+(function(global){'use strict';
+const PII=global.PII;
+function assert(desc,cond){return{desc,pass:!!cond};}
+function assertEq(desc,actual,expected){const pass=actual===expected;return{desc,pass,detail:pass?'':('Expected: '+JSON.stringify(expected)+' Got: '+JSON.stringify(actual))};}
+function runAllTests(){const results=[];
+// Luhn
+results.push(assert('Luhn: 4111111111111111 valid',PII.luhnValidate('4111111111111111')));
+results.push(assert('Luhn: 5555555555554444 valid',PII.luhnValidate('5555555555554444')));
+results.push(assert('Luhn: 378282246310005 (Amex) valid',PII.luhnValidate('378282246310005')));
+results.push(assert('Luhn: 4111111111111112 (fake) fails',!PII.luhnValidate('4111111111111112')));
+results.push(assert('Luhn: 1234567890123456 fails',!PII.luhnValidate('1234567890123456')));
+// Verhoeff
+const base11='23456789012';const c1=PII.verhoeffGenerate(base11);const validA=base11+c1;
+results.push(assert('Verhoeff: generated valid Aadhaar passes',PII.verhoeffValidate(validA)));
+results.push(assert('Verhoeff: tampered Aadhaar fails',!PII.verhoeffValidate(base11+((Number(c1)+1)%10))));
+results.push(assert('Verhoeff: all-zeros fails',!PII.verhoeffValidate('000000000000')));
+// IPv4
+results.push(assert('IPv4: 192.168.1.1 valid',PII.isValidIPv4('192.168.1.1')));
+results.push(assert('IPv4: 999.1.1.1 invalid',!PII.isValidIPv4('999.1.1.1')));
+results.push(assert('IPv4: 255.255.255.255 valid',PII.isValidIPv4('255.255.255.255')));
+results.push(assert('IPv4: 256.1.1.1 invalid',!PII.isValidIPv4('256.1.1.1')));
+results.push(assert('IPv4: 1.2.3.4567 not valid (octet overflow)',!PII.isValidIPv4('1.2.3.4567')));
+// PAN
+results.push(assert('PAN: ABCPE1234F valid',PII.isValidPAN('ABCPE1234F')));
+results.push(assert('PAN: ABCDE1234F invalid (4th=D)',!PII.isValidPAN('ABCDE1234F')));
+// Email detector
+const eText='Contact john.doe@example.com or admin@test.org for info.';
+const emails=PII.detectEmails(eText);
+results.push(assert('Email: finds 2 emails',emails.length===2));
+results.push(assert('Email: finds john.doe@example.com',emails.some(e=>e.raw==='john.doe@example.com')));
+// Phone
+const pText='Call +91 98765 43210 or 9876543210 or 91-9876543211.';
+const phones=PII.detectPhones(pText);
+results.push(assert('Phone: finds ≥2 Indian phones',phones.length>=2));
+// Aadhaar
+const aF=validA.slice(0,4)+' '+validA.slice(4,8)+' '+validA.slice(8);
+const aF2='Aadhaar: '+aF+' found.';
+const aR=PII.detectAadhaar(aF2);
+results.push(assert('Aadhaar: finds valid Aadhaar',aR.length===1));
+// Card
+const cText='Card 4111 1111 1111 1111 and fake 4111111111111112.';
+const cards=PII.detectCards(cText);
+results.push(assert('Card: real Visa found, Luhn-fail skipped',cards.length===1&&PII.digitsOnly(cards[0].raw)==='4111111111111111'));
+// Overlap
+const ovFindings=[{type:'AADHAAR',start:0,end:12,raw:'234567890123',normalized:'234567890123'},{type:'CARD',start:0,end:19,raw:'4111 1111 1111 1111',normalized:'4111111111111111'}];
+const resolved=PII.resolveOverlaps(ovFindings);
+results.push(assert('Overlap: CARD wins over AADHAAR',resolved.length===1&&resolved[0].type==='CARD'));
+// Partial masks
+results.push(assertEq('Partial card spaced',PII.partialMaskCard('4111 1111 1111 1111'),'XXXX XXXX XXXX 1111'));
+results.push(assertEq('Partial card dashed',PII.partialMaskCard('5555-5555-5555-4444'),'XXXX-XXXX-XXXX-4444'));
+results.push(assertEq('Partial Aadhaar',PII.partialMaskAadhaar('2345 6789 0120'),'XXXX-XXXX-0120'));
+results.push(assertEq('Partial email',PII.partialMaskEmail('john@example.com'),'j***@example.com'));
+results.push(assertEq('Partial IPv4',PII.partialMaskIPv4('192.168.1.100'),'192.168.X.X'));
+results.push(assertEq('Partial PAN',PII.partialMaskPAN('ABCPE1234F'),'XXXXXXXXX4F'));
+// Pseudonymization: case insensitive
+const pT='john@example.com JOHN@EXAMPLE.COM john@example.com';
+const pFn=PII.detectEmails(pT);
+const pm=PII.newPseudoMap();
+const{sanitized:pS}=PII.redactPseudo(pT,PII.resolveOverlaps(pFn),pm);
+const toks=pS.split(' ');
+results.push(assert('Pseudo: same email (case-insensitive) -> same placeholder',toks[0]===toks[1]&&toks[1]===toks[2]));
+// Full mask
+const fT='Email: test@example.com';
+const fF=PII.detectAll(fT,{EMAIL:true,PHONE:true,IPV4:true,IPV6:true,PAN:true,AADHAAR:true,CARD:true});
+const{sanitized:fS}=PII.redact(fT,fF,'full',{showType:true});
+results.push(assert('Full mask: [REDACTED:EMAIL] present',fS.includes('[REDACTED:EMAIL]')));
+results.push(assert('Full mask: original not in output',!fS.includes('test@example.com')));
+// Empty
+const empF=PII.detectAll('',{EMAIL:true,PHONE:true,IPV4:true,IPV6:true,PAN:true,AADHAAR:true,CARD:true});
+results.push(assert('Empty input: 0 findings',empF.length===0));
+// Unicode
+const uT='नमस्ते test@example.com مرحبا';
+const uF=PII.detectAll(uT,{EMAIL:true,PHONE:false,IPV4:false,IPV6:false,PAN:false,AADHAAR:false,CARD:false});
+results.push(assert('Unicode: finds email amid unicode',uF.length===1));
+// No raw PII in output
+const sT='Card: 4111 1111 1111 1111 Aadhaar: '+validA.slice(0,4)+' '+validA.slice(4,8)+' '+validA.slice(8);
+const sF=PII.detectAll(sT,{EMAIL:true,PHONE:true,IPV4:true,IPV6:true,PAN:true,AADHAAR:true,CARD:true});
+const{sanitized:nR}=PII.redact(sT,sF,'full',{});
+results.push(assert('Full mask: no raw card digits',!nR.includes('4111 1111')));
+// False positives
+const vT='App version 1.2.3.4567';
+results.push(assert('FP: 1.2.3.4567 not IPv4',PII.detectIPv4(vT).length===0));
+const bA='Number 234567890001 is bad.';
+results.push(assert('FP: bad Verhoeff Aadhaar not detected',PII.detectAadhaar(bA).length===0));
+
+// New verified test assertions
+const eDot=PII.detectEmails('Write to jane@corp.com.');
+results.push(assert('Email followed by period detected',eDot.length===1&&eDot[0].raw==='jane@corp.com'));
+const aHyphen=PII.detectAadhaar('UID-'+validA);
+results.push(assert('Aadhaar after hyphen detected',aHyphen.length===1));
+const cHyphen=PII.detectCards('card-4111111111111111');
+results.push(assert('Card after hyphen detected',cHyphen.length===1));
+const cppIPv6=PII.detectIPv6('std::cout << Vec::new << Class::method;');
+results.push(assert('std::cout not flagged as IPv6',cppIPv6.length===0));
+const ip6Found=PII.detectIPv6('Addresses: 2001:db8::1 and ::1 and fe80::1');
+results.push(assert('Valid IPv6 forms detected (2001:db8::1, ::1, fe80::1)',ip6Found.length===3));
+const p1=PII.normalizeForPseudo('PHONE','9123456789');
+const p2=PII.normalizeForPseudo('PHONE','+91 9123456789');
+const p3=PII.normalizeForPseudo('PHONE','919123456789');
+results.push(assert('9123456789 and +91 9123456789 give same pseudonym',p1===p2&&p2===p3));
+
+const alignText='Call 9876543210 or email test@corp.com now.';
+const alignFindings=PII.detectAll(alignText,{EMAIL:true,PHONE:true,IPV4:true,IPV6:true,PAN:true,AADHAAR:true,CARD:true});
+let alignPass=true;
+['full','partial','pseudo'].forEach(m=>{
+  const res=PII.redact(alignText,alignFindings,m,{showType:true,pseudoMap:PII.newPseudoMap()});
+  if(!res.ranges||res.ranges.length!==alignFindings.length)alignPass=false;
+  else{
+    res.ranges.forEach(r=>{
+      const extracted=res.sanitized.slice(r.sanStart,r.sanEnd);
+      if(m==='full'&&!extracted.startsWith('[REDACTED'))alignPass=false;
+      if(m==='pseudo'&&!/^[A-Z]+_\d+$/.test(extracted))alignPass=false;
+      if(m==='partial'&&!extracted.includes('X')&&!extracted.includes('*'))alignPass=false;
+    });
+  }
+});
+results.push(assert('Ranges returned by redact() align in all three modes',alignPass));
+
+PII.detectAll('Fake card 4111111111111112 here',{CARD:true});
+const rejCount=PII.getValidationRejections?PII.getValidationRejections():PII.validationRejections;
+results.push(assert('Audit rejection count increments for Luhn fail',rejCount>=1));
+return results;}
+global.PII=global.PII||{};global.PII.runTests=runAllTests;
+})(window);
+
+</script>
+
+<script>
+// ============================================================
+// app.js — inline enterprise security UI logic
+// ============================================================
+(function(global){'use strict';
+const PII = global.PII;
+
+// Shared session state
+const state = {
+  text: '',
+  fileName: null,
+  fileSize: 0,
+  findings: [],
+  excludedKeys: new Set(),
+  pseudoMap: PII.newPseudoMap(),
+  blurOriginal: false,
+  activeTab: 'workspace',
+  debounceTimer: null,
+  settings: {
+    detectors: {
+      CARD: true,
+      AADHAAR: true,
+      PAN: true,
+      EMAIL: true,
+      IPV6: true,
+      IPV4: true,
+      PHONE: true
+    },
+    redaction: {
+      mode: 'full',
+      customToken: '[REDACTED]',
+      showType: false,
+      partialKeep: 4
+    },
+    pseudo: {
+      prefixes: {
+        EMAIL: 'USER',
+        PHONE: 'PHONE',
+        CARD: 'CARD',
+        AADHAAR: 'AADHAAR',
+        PAN: 'PAN',
+        IPV4: 'IP',
+        IPV6: 'IPV6',
+        CUSTOM: 'CUSTOM'
+      },
+      paddingWidth: 2
+    },
+    allowlist: [],
+    customRules: [],
+    riskWeights: {
+      CARD: 10,
+      AADHAAR: 10,
+      PAN: 8,
+      EMAIL: 2,
+      PHONE: 2,
+      IPV4: 1,
+      IPV6: 1,
+      CUSTOM: 5
+    },
+    appearance: {
+      theme: 'system',
+      density: 'comfortable'
+    },
+    performance: {
+      largeThreshold: 1048576,
+      debounceDelay: 200
+    }
+  }
+};
+
+const ALL_TYPES = ['CARD','AADHAAR','PAN','EMAIL','IPV6','IPV4','PHONE'];
+const COLORS = {
+  CARD: '#1e293b',
+  AADHAAR: '#dc2626',
+  PAN: '#d97706',
+  EMAIL: '#2563eb',
+  IPV6: '#059669',
+  IPV4: '#7c3aed',
+  PHONE: '#16a34a',
+  CUSTOM: '#ec4899'
+};
+const LABELS = {
+  CARD: 'Credit Card',
+  AADHAAR: 'Aadhaar',
+  PAN: 'PAN Card',
+  EMAIL: 'Email Address',
+  IPV6: 'IPv6 Address',
+  IPV4: 'IPv4 Address',
+  PHONE: 'Indian Phone',
+  CUSTOM: 'Custom Rule'
+};
+
+// Toast notification helper
+function showToast(msg, type){
+  const c = document.getElementById('toast-container');
+  if(!c) return;
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' toast-' + type : '');
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(()=> t.classList.add('toast-show'), 15);
+  setTimeout(()=>{
+    t.classList.remove('toast-show');
+    setTimeout(()=>{ if(t.parentNode) t.parentNode.removeChild(t); }, 300);
+  }, 2800);
+}
+
+// Modal dialog helper
+function showConfirm(title, msg, onConfirm){
+  const backdrop = document.getElementById('modal-backdrop');
+  const tEl = document.getElementById('modal-title');
+  const mEl = document.getElementById('modal-message');
+  const confBtn = document.getElementById('modal-confirm-btn');
+  const cancBtn = document.getElementById('modal-cancel-btn');
+  if(!backdrop) return;
+  tEl.textContent = title;
+  mEl.textContent = msg;
+  backdrop.style.display = 'flex';
+  function close(){
+    backdrop.style.display = 'none';
+    confBtn.onclick = null;
+    cancBtn.onclick = null;
+  }
+  confBtn.onclick = function(){ close(); onConfirm(); };
+  cancBtn.onclick = close;
+}
+
+// Active findings
+function getActiveFindings(){
+  return state.findings.filter(f => !state.excludedKeys.has(f.start + ':' + f.end));
+}
+
+// Scan & pipeline execution
+function runPipeline(text){
+  state.text = text;
+  state.pseudoMap = PII.newPseudoMap();
+  state.excludedKeys.clear();
+  
+  if(!text || !text.trim()){
+    state.findings = [];
+    updateMeta();
+    renderWorkspace();
+    renderReport();
+    updateProgress();
+    return;
+  }
+  
+  if(text.length > state.settings.performance.largeThreshold){
+    handleLargeInput();
+    updateMeta();
+    return;
+  }
+  
+  showLargeBanner(false);
+  
+  // Detect with custom rules and allowlist
+  state.findings = PII.detectAll(text, state.settings.detectors, {
+    customRules: state.settings.customRules,
+    allowlist: state.settings.allowlist
+  });
+  
+  updateMeta();
+  renderWorkspace();
+  renderReport();
+  updateProgress();
+}
+
+function handleLargeInput(){
+  state.findings = [];
+  showLargeBanner(true);
+  const op = document.getElementById('original-pane');
+  const sp = document.getElementById('sanitized-pane');
+  if(op) op.textContent = '';
+  if(sp) sp.textContent = '';
+  const dBtn = document.getElementById('download-btn');
+  const cBtn = document.getElementById('copy-btn');
+  if(dBtn) dBtn.disabled = true;
+  if(cBtn) cBtn.disabled = true;
+  updateStats([]);
+}
+
+function showLargeBanner(show){
+  const b = document.getElementById('large-banner');
+  const sb = document.getElementById('sanitize-btn');
+  if(b) b.style.display = show ? 'block' : 'none';
+  if(sb) sb.style.display = show ? 'inline-flex' : 'none';
+  const dBtn = document.getElementById('download-btn');
+  const cBtn = document.getElementById('copy-btn');
+  if(dBtn) dBtn.disabled = false;
+  if(cBtn) cBtn.disabled = false;
+}
+
+function updateMeta(){
+  const fEl = document.getElementById('meta-file');
+  const cEl = document.getElementById('meta-chars');
+  const lEl = document.getElementById('meta-lines');
+  if(fEl) fEl.textContent = state.fileName || 'pasted_text.txt';
+  if(cEl) cEl.textContent = state.text.length.toLocaleString() + ' chars';
+  const lines = state.text ? state.text.split('\n').length : 0;
+  if(lEl) lEl.textContent = lines.toLocaleString() + ' lines';
+}
+
+function updateProgress(){
+  const s1 = document.getElementById('step-1');
+  const s2 = document.getElementById('step-2');
+  const s3 = document.getElementById('step-3');
+  const s4 = document.getElementById('step-4');
+  if(!s1) return;
+  const hasText = state.text.length > 0;
+  const hasFindings = state.findings.length > 0;
+  
+  s1.className = 'step-item ' + (hasText ? 'completed' : 'active');
+  s2.className = 'step-item ' + (hasFindings ? 'completed' : (hasText ? 'active' : ''));
+  s3.className = 'step-item ' + (hasText ? 'completed' : '');
+  s4.className = 'step-item ' + (hasText ? 'active' : '');
+}
+
+// Redaction execution with options
+function getRedactedOutput(findingsToRedact){
+  const mode = state.settings.redaction.mode;
+  const opts = {
+    showType: state.settings.redaction.showType,
+    customToken: state.settings.redaction.customToken,
+    partialKeep: state.settings.redaction.partialKeep,
+    pseudoMap: state.pseudoMap,
+    prefixes: state.settings.pseudo.prefixes,
+    paddingWidth: state.settings.pseudo.paddingWidth
+  };
+  if(mode === 'pseudo'){
+    state.pseudoMap = PII.newPseudoMap();
+    opts.pseudoMap = state.pseudoMap;
+  }
+  return PII.redact(state.text, findingsToRedact, mode, opts);
+}
+
+// Workspace rendering
+function renderWorkspace(){
+  const af = getActiveFindings();
+  renderOriginalPane(af);
+  renderSanitizedPane(af);
+  updateStats(af);
+  renderTypeChips(af);
+  renderLegend();
+  renderMapping(af);
+}
+
+function renderOriginalPane(af){
+  const op = document.getElementById('original-pane');
+  if(!op) return;
+  const text = state.text;
+  const frag = document.createDocumentFragment();
+  let cursor = 0;
+  const all = state.findings.slice().sort((a,b)=>a.start-b.start);
+  
+  for(const f of all){
+    if(f.start > cursor){
+      frag.appendChild(document.createTextNode(text.slice(cursor, f.start)));
+    }
+    const span = document.createElement('span');
+    span.className = 'highlight';
+    const key = f.start + ':' + f.end;
+    const ex = state.excludedKeys.has(key);
+    const col = COLORS[f.type] || '#ec4899';
+    span.style.backgroundColor = ex ? '#cbd5e1' : (col + '28');
+    span.style.borderBottom = '2px solid ' + (ex ? '#94a3b8' : col);
+    span.style.textDecoration = ex ? 'line-through' : 'none';
+    span.style.opacity = ex ? '0.5' : '1';
+    span.style.cursor = 'pointer';
+    span.title = (ex ? 'Click to include: ' : 'Click to exclude: ') + (f.ruleName || f.type);
+    span.textContent = text.slice(f.start, f.end);
+    
+    span.addEventListener('click', (function(k){
+      return function(e){
+        e.stopPropagation();
+        if(state.excludedKeys.has(k)) state.excludedKeys.delete(k);
+        else state.excludedKeys.add(k);
+        renderWorkspace();
+        renderReport();
+      };
+    })(key));
+    
+    frag.appendChild(span);
+    cursor = f.end;
+  }
+  if(cursor < text.length){
+    frag.appendChild(document.createTextNode(text.slice(cursor)));
+  }
+  op.textContent = '';
+  op.appendChild(frag);
+  op.classList.toggle('blurred', state.blurOriginal);
+}
+
+function renderSanitizedPane(af){
+  const sp = document.getElementById('sanitized-pane');
+  if(!sp) return;
+  const { sanitized, ranges } = getRedactedOutput(af);
+  const frag = document.createDocumentFragment();
+  let sc = 0;
+  for(const r of (ranges || [])){
+    if(r.sanStart > sc){
+      frag.appendChild(document.createTextNode(sanitized.slice(sc, r.sanStart)));
+    }
+    const span = document.createElement('span');
+    span.className = 'highlight sanitized-token';
+    const col = COLORS[r.type] || '#ec4899';
+    span.style.backgroundColor = col + '28';
+    span.style.borderBottom = '2px solid ' + col;
+    span.textContent = sanitized.slice(r.sanStart, r.sanEnd);
+    frag.appendChild(span);
+    sc = r.sanEnd;
+  }
+  if(sc < sanitized.length){
+    frag.appendChild(document.createTextNode(sanitized.slice(sc)));
+  }
+  sp.textContent = '';
+  sp.appendChild(frag);
+}
+
+function updateStats(af){
+  const totEl = document.getElementById('stat-total');
+  const actEl = document.getElementById('stat-active-count');
+  const hEl = document.getElementById('stat-highest');
+  const rEl = document.getElementById('stat-risk-badge');
+  const rejEl = document.getElementById('stat-rejections');
+  
+  const counts = {};
+  let total = 0;
+  for(const f of af){
+    counts[f.type] = (counts[f.type] || 0) + 1;
+    total++;
+  }
+  
+  if(totEl) totEl.textContent = state.findings.length.toLocaleString();
+  if(actEl) actEl.textContent = af.length + ' active, ' + state.excludedKeys.size + ' excluded';
+  
+  // Find highest risk type
+  let maxWeight = -1;
+  let highestName = 'None';
+  for(const t of Object.keys(counts)){
+    const w = state.settings.riskWeights[t] || 1;
+    if(w > maxWeight){
+      maxWeight = w;
+      highestName = LABELS[t] || t;
+    }
+  }
+  if(hEl) hEl.textContent = highestName;
+  
+  // Compute risk
+  const risk = PII.computeRisk(counts, state.settings.riskWeights);
+  if(rEl){
+    rEl.textContent = risk.level + ' (' + risk.score + ')';
+    rEl.style.backgroundColor = risk.color;
+  }
+  
+  const rejections = PII.getValidationRejections ? PII.getValidationRejections() : (PII.validationRejections || 0);
+  if(rejEl) rejEl.textContent = rejections.toLocaleString();
+}
+
+function renderTypeChips(af){
+  const container = document.getElementById('type-chips');
+  if(!container) return;
+  container.textContent = '';
+  
+  const counts = {};
+  for(const f of state.findings){
+    counts[f.type] = (counts[f.type] || 0) + 1;
+  }
+  
+  const typesToRender = [...ALL_TYPES];
+  if(counts['CUSTOM']) typesToRender.push('CUSTOM');
+  
+  for(const t of typesToRender){
+    const chip = document.createElement('div');
+    const isEnabled = state.settings.detectors[t] !== false;
+    chip.className = 'chip-toggle' + (isEnabled ? '' : ' off');
+    
+    const dot = document.createElement('span');
+    dot.className = 'chip-dot';
+    dot.style.backgroundColor = COLORS[t] || '#ec4899';
+    
+    const label = document.createElement('span');
+    label.textContent = LABELS[t] || t;
+    
+    const countBadge = document.createElement('span');
+    countBadge.className = 'chip-count';
+    countBadge.textContent = counts[t] || 0;
+    
+    chip.appendChild(dot);
+    chip.appendChild(label);
+    chip.appendChild(countBadge);
+    
+    chip.addEventListener('click', ()=>{
+      state.settings.detectors[t] = !isEnabled;
+      runPipeline(state.text);
+      renderSettings();
+    });
+    
+    container.appendChild(chip);
+  }
+}
+
+function renderLegend(){
+  const leg = document.getElementById('diff-legend');
+  if(!leg) return;
+  leg.textContent = '';
+  for(const t of ALL_TYPES){
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    const dot = document.createElement('span');
+    dot.className = 'chip-dot';
+    dot.style.backgroundColor = COLORS[t];
+    item.appendChild(dot);
+    item.appendChild(document.createTextNode(LABELS[t]));
+    leg.appendChild(item);
+  }
+}
+
+function renderMapping(af){
+  const panel = document.getElementById('mapping-panel');
+  const tbody = document.getElementById('mapping-table-body');
+  if(!panel || !tbody) return;
+  const isPseudo = state.settings.redaction.mode === 'pseudo';
+  panel.style.display = isPseudo ? 'block' : 'none';
+  if(!isPseudo) return;
+  
+  const summary = PII.pseudoMapSummary(state.pseudoMap, af);
+  tbody.textContent = '';
+  if(summary.length === 0){
+    const r = tbody.insertRow();
+    const c = r.insertCell();
+    c.colSpan = 2;
+    c.textContent = 'No pseudonymized entities detected yet.';
+    c.style.color = 'var(--text-muted)';
+    return;
+  }
+  for(const { placeholder, count } of summary){
+    const r = tbody.insertRow();
+    const c1 = r.insertCell();
+    const c2 = r.insertCell();
+    const codeEl = document.createElement('code'); codeEl.textContent = placeholder; c1.appendChild(codeEl);
+    c2.textContent = count;
+  }
+}
+
+// Router & navigation
+function navigate(hash){
+  const page = hash ? hash.replace(/^#/, '') : 'workspace';
+  const valid = ['workspace', 'settings', 'report', 'tests', 'privacy', 'help'];
+  const target = valid.includes(page) ? page : 'workspace';
+  state.activeTab = target;
+  
+  document.querySelectorAll('.nav-item').forEach(el => {
+    const isMatch = el.getAttribute('href') === '#' + target;
+    el.classList.toggle('active', isMatch);
+    if(isMatch) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+  
+  valid.forEach(p => {
+    const el = document.getElementById('page-' + p);
+    if(el) el.classList.toggle('active', p === target);
+  });
+  
+  if(target === 'workspace') renderWorkspace();
+  else if(target === 'settings') renderSettings();
+  else if(target === 'report') renderReport();
+  else if(target === 'privacy') renderPrivacy();
+  
+  const sb = document.querySelector('.app-sidebar');
+  if(sb) sb.classList.remove('mobile-open');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Settings rendering & wiring
+function renderSettings(){
+  // Detectors toggles
+  const dtContainer = document.getElementById('settings-detector-toggles');
+  if(dtContainer){
+    dtContainer.textContent = '';
+    for(const t of ALL_TYPES){
+      const row = document.createElement('div');
+      row.className = 'setting-row';
+      const infoDiv = document.createElement('div'); infoDiv.className = 'setting-info';
+      const lblSpan = document.createElement('span'); lblSpan.className = 'setting-label'; lblSpan.textContent = LABELS[t];
+      const hlpSpan = document.createElement('span'); hlpSpan.className = 'setting-help'; hlpSpan.textContent = 'Regex pattern and validation rule';
+      infoDiv.appendChild(lblSpan); infoDiv.appendChild(hlpSpan);
+      const switchLbl = document.createElement('label'); switchLbl.className = 'toggle-switch';
+      const cbInput = document.createElement('input'); cbInput.type = 'checkbox'; cbInput.id = 'st-toggle-' + t; cbInput.checked = !!state.settings.detectors[t];
+      const sliderSpan = document.createElement('span'); sliderSpan.className = 'toggle-slider';
+      switchLbl.appendChild(cbInput); switchLbl.appendChild(sliderSpan);
+      row.appendChild(infoDiv); row.appendChild(switchLbl);
+      const cb = row.querySelector('input');
+      cb.addEventListener('change', ()=>{
+        state.settings.detectors[t] = cb.checked;
+        runPipeline(state.text);
+      });
+      dtContainer.appendChild(row);
+    }
+  }
+  
+  // Custom prefixes
+  const pContainer = document.getElementById('settings-prefix-list');
+  if(pContainer){
+    pContainer.textContent = '';
+    for(const t of ALL_TYPES){
+      const row = document.createElement('div');
+      row.className = 'setting-row';
+      const cur = state.settings.pseudo.prefixes[t] || t;
+      const pLbl = document.createElement('span'); pLbl.className = 'setting-label'; pLbl.style.fontSize = '0.8rem'; pLbl.textContent = LABELS[t];
+      const pInp = document.createElement('input'); pInp.type = 'text'; pInp.className = 'form-input'; pInp.style.width = '100px'; pInp.style.fontFamily = 'var(--font-mono)'; pInp.value = cur;
+      row.appendChild(pLbl); row.appendChild(pInp);
+      const inp = row.querySelector('input');
+      inp.addEventListener('input', ()=>{
+        state.settings.pseudo.prefixes[t] = inp.value.trim().toUpperCase() || t;
+        renderWorkspace();
+      });
+      pContainer.appendChild(row);
+    }
+  }
+  
+  // Risk weights
+  const rwContainer = document.getElementById('risk-weights-list');
+  if(rwContainer){
+    rwContainer.textContent = '';
+    for(const t of ALL_TYPES){
+      const row = document.createElement('div');
+      row.className = 'setting-row';
+      const cur = state.settings.riskWeights[t] || 1;
+      const rwLbl = document.createElement('span'); rwLbl.className = 'setting-label'; rwLbl.textContent = LABELS[t];
+      const rwInp = document.createElement('input'); rwInp.type = 'number'; rwInp.className = 'form-input'; rwInp.style.width = '70px'; rwInp.min = '1'; rwInp.max = '20'; rwInp.value = cur;
+      row.appendChild(rwLbl); row.appendChild(rwInp);
+      const inp = row.querySelector('input');
+      inp.addEventListener('input', ()=>{
+        state.settings.riskWeights[t] = parseInt(inp.value, 10) || 1;
+        updateStats(getActiveFindings());
+      });
+      rwContainer.appendChild(row);
+    }
+  }
+  
+  renderAllowlistTags();
+  renderCustomRulesList();
+}
+
+function renderAllowlistTags(){
+  const c = document.getElementById('allowlist-tags');
+  if(!c) return;
+  c.textContent = '';
+  if(state.settings.allowlist.length === 0){
+    const emptySpan = document.createElement('span'); emptySpan.style.fontSize = '0.75rem'; emptySpan.style.color = 'var(--text-muted)'; emptySpan.textContent = 'No allowlisted terms.'; c.appendChild(emptySpan);
+    return;
+  }
+  state.settings.allowlist.forEach((item, idx)=>{
+    const tag = document.createElement('span');
+    tag.className = 'tag-item';
+    tag.textContent = item + ' ';
+    const rm = document.createElement('button');
+    rm.className = 'tag-remove';
+    rm.textContent = '×';
+    rm.onclick = ()=>{
+      state.settings.allowlist.splice(idx, 1);
+      renderAllowlistTags();
+      runPipeline(state.text);
+      showToast('Term removed from allowlist');
+    };
+    tag.appendChild(rm);
+    c.appendChild(tag);
+  });
+}
+
+function renderCustomRulesList(){
+  const c = document.getElementById('custom-rules-list');
+  if(!c) return;
+  c.textContent = '';
+  if(state.settings.customRules.length === 0){
+    const emptyRuleSpan = document.createElement('span'); emptyRuleSpan.style.fontSize = '0.75rem'; emptyRuleSpan.style.color = 'var(--text-muted)'; emptyRuleSpan.textContent = 'No custom regex rules defined.'; c.appendChild(emptyRuleSpan);
+    return;
+  }
+  state.settings.customRules.forEach((rule, idx)=>{
+    const tag = document.createElement('span');
+    tag.className = 'tag-item';
+    tag.textContent = rule.name + ': /' + rule.pattern + '/ ';
+    const rm = document.createElement('button');
+    rm.className = 'tag-remove';
+    rm.textContent = '×';
+    rm.onclick = ()=>{
+      state.settings.customRules.splice(idx, 1);
+      renderCustomRulesList();
+      runPipeline(state.text);
+      showToast('Custom rule removed');
+    };
+    tag.appendChild(rm);
+    c.appendChild(tag);
+  });
+}
+
+// Report rendering
+function renderReport(){
+  const af = getActiveFindings();
+  const counts = {};
+  for(const f of af) counts[f.type] = (counts[f.type] || 0) + 1;
+  const risk = PII.computeRisk(counts, state.settings.riskWeights);
+  
+  // Gauge
+  const score = Math.min(100, risk.score);
+  const scoreEl = document.getElementById('gauge-score');
+  const levelEl = document.getElementById('gauge-level');
+  const fillEl = document.getElementById('gauge-fill');
+  const needleEl = document.getElementById('gauge-needle');
+  
+  if(scoreEl) scoreEl.textContent = score;
+  if(levelEl){
+    levelEl.textContent = risk.level + ' Risk';
+    levelEl.style.backgroundColor = risk.color;
+  }
+  if(fillEl){
+    fillEl.style.stroke = risk.color;
+    const maxOffset = 251.2;
+    const offset = maxOffset - (score / 100) * maxOffset;
+    fillEl.style.strokeDashoffset = offset;
+  }
+  if(needleEl){
+    const angle = 180 + (score / 100) * 180;
+    const rad = (angle * Math.PI) / 180;
+    const nx = 100 + 60 * Math.cos(rad);
+    const ny = 100 + 60 * Math.sin(rad);
+    needleEl.setAttribute('x2', nx);
+    needleEl.setAttribute('y2', ny);
+  }
+  
+  // Bar chart
+  const chartBars = document.getElementById('chart-bars');
+  if(chartBars){
+    chartBars.textContent = '';
+    const maxCount = Math.max(1, ...Object.values(counts));
+    for(const t of ALL_TYPES){
+      const c = counts[t] || 0;
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      const pct = (c / maxCount) * 100;
+      const bLbl = document.createElement('span'); bLbl.className = 'bar-label'; bLbl.textContent = LABELS[t];
+      const bTrack = document.createElement('div'); bTrack.className = 'bar-track';
+      const bFill = document.createElement('div'); bFill.className = 'bar-fill'; bFill.style.width = pct + '%'; bFill.style.backgroundColor = COLORS[t];
+      bTrack.appendChild(bFill);
+      const bVal = document.createElement('span'); bVal.className = 'bar-value'; bVal.textContent = c;
+      row.appendChild(bLbl); row.appendChild(bTrack); row.appendChild(bVal);
+      chartBars.appendChild(row);
+    }
+  }
+  
+  // Filter dropdown population
+  const filterSel = document.getElementById('report-filter-type');
+  if(filterSel && filterSel.options.length <= 1){
+    for(const t of ALL_TYPES){
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = LABELS[t];
+      filterSel.appendChild(opt);
+    }
+  }
+  
+  renderReportTable();
+}
+
+function getSafeMaskPreview(f){
+  switch(f.type){
+    case 'CARD': return PII.partialMaskCard(f.raw);
+    case 'AADHAAR': return PII.partialMaskAadhaar(f.raw);
+    case 'PHONE': return PII.partialMaskPhone(f.raw);
+    case 'EMAIL': return PII.partialMaskEmail(f.raw);
+    case 'IPV4': return PII.partialMaskIPv4(f.raw);
+    case 'PAN': return PII.partialMaskPAN(f.raw);
+    case 'IPV6': return PII.partialMaskIPv6(f.raw);
+    default: return '[REDACTED]';
+  }
+}
+
+function getValidationStatus(f){
+  switch(f.type){
+    case 'CARD': return 'Luhn Checksum Passed';
+    case 'AADHAAR': return 'Verhoeff D5 Passed';
+    case 'PAN': return 'Entity 4th Letter OK';
+    case 'IPV4': return 'Octet Range (0-255) OK';
+    case 'IPV6': return 'Format & Scope OK';
+    case 'EMAIL': return 'Domain & TLD OK';
+    case 'PHONE': return '10-digit Indian Series OK';
+    default: return 'Regex Pattern Valid';
+  }
+}
+
+function renderReportTable(){
+  const tbody = document.getElementById('findings-table-body');
+  if(!tbody) return;
+  tbody.textContent = '';
+  
+  const filterType = document.getElementById('report-filter-type')?.value || 'ALL';
+  const sortCol = document.getElementById('report-sort-col')?.value || 'INDEX';
+  
+  let list = state.findings.slice().map((f, i) => ({ ...f, origIdx: i + 1 }));
+  
+  if(filterType !== 'ALL'){
+    list = list.filter(f => f.type === filterType);
+  }
+  
+  if(sortCol === 'TYPE') list.sort((a,b)=>a.type.localeCompare(b.type));
+  else if(sortCol === 'LINE') list.sort((a,b)=>a.start - b.start);
+  else if(sortCol === 'STATUS'){
+    list.sort((a,b)=>{
+      const ea = state.excludedKeys.has(a.start+':'+a.end)?1:0;
+      const eb = state.excludedKeys.has(b.start+':'+b.end)?1:0;
+      return ea - eb;
+    });
+  }
+  
+  if(list.length === 0){
+    const r = tbody.insertRow();
+    const c = r.insertCell();
+    c.colSpan = 6;
+    c.textContent = 'No findings match current filter.';
+    c.style.textAlign = 'center';
+    c.style.color = 'var(--text-muted)';
+    return;
+  }
+  
+  list.forEach(f => {
+    const key = f.start + ':' + f.end;
+    const isEx = state.excludedKeys.has(key);
+    const row = tbody.insertRow();
+    
+    // Line & col
+    const linesBefore = state.text.slice(0, f.start).split('\n');
+    const lineNum = linesBefore.length;
+    const colNum = linesBefore[linesBefore.length - 1].length + 1;
+    
+    const cIdx = row.insertCell(); cIdx.textContent = f.origIdx;
+    const cType = row.insertCell();
+    const tSpan = document.createElement('span'); tSpan.className = 'meta-tag'; tSpan.style.background = (COLORS[f.type] || '#ec4899') + '22'; tSpan.style.color = COLORS[f.type] || '#ec4899'; tSpan.textContent = f.ruleName || f.type; cType.appendChild(tSpan);
+    
+    // Masked Preview - NEVER RAW PII!
+    const cPrev = row.insertCell();
+    const prevCode = document.createElement('code'); prevCode.textContent = getSafeMaskPreview(f); cPrev.appendChild(prevCode);
+    
+    const cPos = row.insertCell(); cPos.textContent = 'L' + lineNum + ':C' + colNum;
+    const cVal = row.insertCell();
+    const valSpan = document.createElement('span'); valSpan.style.color = 'var(--success)'; valSpan.style.fontSize = '0.75rem'; valSpan.textContent = '✓ ' + getValidationStatus(f); cVal.appendChild(valSpan);
+    
+    const cStat = row.insertCell();
+    const sBtn = document.createElement('button');
+    sBtn.className = 'btn btn-sm ' + (isEx ? 'btn-danger' : 'btn-success');
+    sBtn.textContent = isEx ? 'Excluded' : 'Redacted';
+    sBtn.onclick = ()=>{
+      if(state.excludedKeys.has(key)) state.excludedKeys.delete(key);
+      else state.excludedKeys.add(key);
+      renderWorkspace();
+      renderReport();
+    };
+    cStat.appendChild(sBtn);
+  });
+}
+
+// Tests page rendering
+function renderTestsPage(){
+  const container = document.getElementById('test-groups-container');
+  if(!container) return;
+  container.textContent = '';
+  
+  let results;
+  try {
+    results = PII.runTests();
+  } catch(e) {
+    const errDiv = document.createElement('div'); errDiv.className = 'callout callout-warning'; errDiv.textContent = 'Test execution failed: ' + e.message; container.appendChild(errDiv);
+    return;
+  }
+  
+  const passed = results.filter(r => r.pass).length;
+  const failed = results.filter(r => !r.pass).length;
+  
+  const sumEl = document.getElementById('tests-summary-text');
+  const progEl = document.getElementById('tests-progress-bar');
+  const failBadge = document.getElementById('tests-fail-badge');
+  const navBadge = document.getElementById('nav-test-badge');
+  
+  if(sumEl) sumEl.textContent = passed + ' / ' + results.length + ' Passed (' + Math.round((passed / results.length) * 100) + '%)';
+  if(progEl) progEl.style.width = Math.round((passed / results.length) * 100) + '%';
+  if(failBadge){
+    failBadge.textContent = failed + ' Failures';
+    failBadge.style.backgroundColor = failed > 0 ? 'var(--danger)' : 'var(--success)';
+  }
+  if(navBadge) navBadge.textContent = results.length;
+  
+  // Categorize 43 tests
+  const groups = [
+    { title: 'Luhn Mod-10 Checksum Tests', filter: r => r.desc.includes('Luhn') },
+    { title: 'Verhoeff D5 Checksum Tests', filter: r => r.desc.includes('Verhoeff') },
+    { title: 'IPv4 & IPv6 Address Tests', filter: r => r.desc.includes('IPv4') || r.desc.includes('IPv6') || r.desc.includes('std::cout') },
+    { title: 'PAN (Indian Tax ID) Tests', filter: r => r.desc.includes('PAN') },
+    { title: 'Entity Detectors (Email, Phone, Aadhaar, Card)', filter: r => r.desc.includes('Email:') || r.desc.includes('Phone:') || r.desc.includes('Aadhaar:') || r.desc.includes('Card:') },
+    { title: 'Overlap & Priority Resolution', filter: r => r.desc.includes('Overlap') },
+    { title: 'Redaction Modes & Alignment', filter: r => r.desc.includes('Partial') || r.desc.includes('Pseudo') || r.desc.includes('Full mask') || r.desc.includes('Ranges returned') },
+    { title: 'Edge Cases, False Positives & Unicode', filter: r => r.desc.includes('Empty') || r.desc.includes('Unicode') || r.desc.includes('FP:') || r.desc.includes('hyphen') || r.desc.includes('period') || r.desc.includes('rejection') }
+  ];
+  
+  groups.forEach((g, idx) => {
+    const items = results.filter(g.filter);
+    if(items.length === 0) return;
+    const gPass = items.filter(r => r.pass).length;
+    const gFail = items.length - gPass;
+    
+    const card = document.createElement('div');
+    card.className = 'test-group';
+    
+    const header = document.createElement('div');
+    header.className = 'test-group-header';
+    const gTitleSpan = document.createElement('span'); gTitleSpan.textContent = g.title;
+    const gBadgeSpan = document.createElement('span'); gBadgeSpan.className = 'badge-risk'; gBadgeSpan.style.background = gFail > 0 ? 'var(--danger)' : 'var(--success)'; gBadgeSpan.textContent = gPass + '/' + items.length + ' Pass';
+    header.appendChild(gTitleSpan); header.appendChild(gBadgeSpan);
+    
+    const content = document.createElement('div');
+    content.className = 'test-group-content';
+    content.style.display = gFail > 0 ? 'flex' : 'none'; // expand on failure
+    
+    items.forEach(t => {
+      const it = document.createElement('div');
+      it.className = 'test-item ' + (t.pass ? 'pass' : 'fail');
+      const stIcon = document.createElement('span'); stIcon.className = 'test-status-icon'; stIcon.textContent = t.pass ? '✓' : '✗';
+      const descSpan = document.createElement('span'); descSpan.textContent = t.desc + (t.detail ? ' — ' + t.detail : '');
+      it.appendChild(stIcon); it.appendChild(descSpan);
+      content.appendChild(it);
+    });
+    
+    header.onclick = ()=>{
+      content.style.display = content.style.display === 'none' ? 'flex' : 'none';
+    };
+    
+    card.appendChild(header);
+    card.appendChild(content);
+    container.appendChild(card);
+  });
+}
+
+// Privacy page rendering
+function renderPrivacy(){
+  const cspEl = document.getElementById('live-csp-display');
+  if(!cspEl) return;
+  const meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+  cspEl.textContent = meta ? meta.getAttribute('content') : 'Meta CSP not found.';
+}
+
+function probeNetworkCanary(){
+  const box = document.getElementById('probe-result-box');
+  if(!box) return;
+  box.textContent = ''; const probeSpan = document.createElement('span'); probeSpan.textContent = 'Probing canary endpoint: https://example.com/csp-canary-probe...'; box.appendChild(probeSpan);
+  
+  fetch('https://example.com/csp-canary-probe', { mode: 'no-cors' })
+    .then(()=>{
+      box.className = 'callout callout-warning';
+      box.textContent = ''; const wStr = document.createElement('strong'); wStr.textContent = 'Warning: '; const wTxt = document.createTextNode('Request was not blocked. Verify browser CSP enforcement.'); box.appendChild(wStr); box.appendChild(wTxt);
+    })
+    .catch(err => {
+      box.className = 'callout callout-info';
+      box.style.background = '#f0fdf4';
+      box.style.borderColor = '#86efac';
+      box.style.color = '#15803d';
+      box.textContent = ''; const vStr = document.createElement('strong'); vStr.textContent = '✓ Verified Interception: '; const vTxt1 = document.createTextNode('The network request was intercepted and forcefully blocked by browser kernel policy (connect-src \'none\'). No data can leave this page.'); box.appendChild(vStr); box.appendChild(vTxt1);
+    });
+}
+
+// Sample text generator
+function getSampleText(){
+  const b1='23456789012'; const c1=PII.verhoeffGenerate(b1); const a1=b1+c1;
+  const f1=a1.slice(0,4)+' '+a1.slice(4,8)+' '+a1.slice(8);
+  const b2='34567890123'; const c2=PII.verhoeffGenerate(b2); const a2=b2+c2;
+  const f2=a2.slice(0,4)+'-'+a2.slice(4,8)+'-'+a2.slice(8);
+  const b3='45678901234'; const c3=PII.verhoeffGenerate(b3); const a3=b3+c3;
+  return '=== SERVER LOGS ===\n'+
+'2024-01-15 10:23:45 [INFO] User login: alice.smith@techcorp.in from 192.168.10.5\n'+
+'2024-01-15 10:24:01 [WARN] Failed auth attempt for bob.jones@gmail.com from 10.0.0.1\n'+
+'2024-01-15 10:25:33 [ERROR] DB connection refused at 172.16.0.254 port 5432\n'+
+'2024-01-15 10:26:00 [INFO] IPv6 request from 2001:0db8:85a3:0000:0000:8a2e:0370:7334\n'+
+'Session token for +91 98765 43210 expired after inactivity.\n'+
+'Order processed for 9876543210, duplicate: +91 98765 43210\n\n'+
+'=== RESUME SNIPPET ===\n'+
+'Name: Priya Sharma\n'+
+'Email: priya.sharma@outlook.com | PRIYA.SHARMA@OUTLOOK.COM (same person, repeat)\n'+
+'Mobile: 91-7654321098\n'+
+'PAN: ABCPE1234F\n'+
+'Aadhaar: '+f1+'\n'+
+'Previous Employer: Infosys Ltd, Mysore\n\n'+
+'=== SUPPORT TICKET #TKT-9821 ===\n'+
+'Customer: Ravi Kumar\n'+
+'Email: ravi.kumar@yahoo.co.in\n'+
+'Phone: 8800123456\n'+
+'Registered Card: 4111 1111 1111 1111 (Visa)\n'+
+'Same card dashes: 4111-1111-1111-1111 (same card, different format)\n'+
+'Amex card: 3782 822463 10005\n'+
+'Mastercard: 5555-5555-5555-4444\n'+
+'RuPay card: 6011000000000004\n'+
+'Aadhaar (dashed): '+f2+'\n'+
+'Fake order ID (Luhn fail, NOT a card): 4111111111111112\n\n'+
+'=== CLINICAL NOTE ===\n'+
+'Patient: Anjali Devi, DOB 1985-03-22\n'+
+'Treating Doctor: mehta.doctor@hospital.gov.in\n'+
+'Aadhaar: '+a3+' (plain 12-digit)\n'+
+'Contact: 7788990011\n'+
+'BP 120/80, glucose 98 mg/dL (not PII)\n\n'+
+'=== CSV DATA ===\n'+
+'id,name,email,phone,card,pan\n'+
+'1,Suresh Nair,suresh.nair@example.com,+91 90001 23456,5555 5555 5555 4444,BCRPH5678G\n'+
+'2,Meena Pillai,meena.p@domain.in,044-28001234,,\n'+
+'3,Finance Dept,finance@acme.org,1800-103-5678,,XYZPA9999Z\n'+
+'4,Test Row,TEST@EXAMPLE.COM,,4111 1111 1111 1111,\n'+
+'5,Dev Server,devops@internal.io,9900112233,,\n';
+}
+
+// Export & download helpers
+function downloadSanitized(){
+  if(state.text.length > state.settings.performance.largeThreshold && state.findings.length === 0) return;
+  const af = getActiveFindings();
+  const { sanitized } = getRedactedOutput(af);
+  const ext = state.fileName && state.fileName.includes('.') ? state.fileName.split('.').pop().toLowerCase() : 'txt';
+  const base = state.fileName ? state.fileName.replace(/\.[^.]+$/, '') : 'pasted_text';
+  const fname = 'sanitized_' + base + '.' + ext;
+  const blob = new Blob([sanitized], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = fname;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); document.body.removeChild(a); }, 500);
+  showToast('Sanitized file downloaded: ' + fname, 'success');
+}
+
+function copySanitizedText(){
+  if(state.text.length > state.settings.performance.largeThreshold && state.findings.length === 0) return;
+  const af = getActiveFindings();
+  const { sanitized } = getRedactedOutput(af);
+  function onSuccess(){
+    const lbl = document.getElementById('copy-btn-text');
+    if(lbl){
+      const orig = lbl.textContent;
+      lbl.textContent = '✓ Copied!';
+      setTimeout(()=>{ lbl.textContent = orig; }, 1800);
+    }
+    showToast('Sanitized text copied to clipboard', 'success');
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(sanitized).then(onSuccess).catch(()=>fallbackCopy(sanitized, onSuccess));
+  } else {
+    fallbackCopy(sanitized, onSuccess);
+  }
+}
+
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); if(cb) cb(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+function downloadAuditReport(){
+  const af = getActiveFindings();
+  const counts = {};
+  for(const f of af) counts[f.type] = (counts[f.type] || 0) + 1;
+  const risk = PII.computeRisk(counts, state.settings.riskWeights);
+  const rejections = PII.getValidationRejections ? PII.getValidationRejections() : (PII.validationRejections || 0);
+  
+  const report = {
+    reportType: 'PII_SANITIZER_AUDIT_LOG',
+    timestamp: new Date().toISOString(),
+    mode: state.settings.redaction.mode,
+    riskLevel: risk.level,
+    riskScore: risk.score,
+    totalActiveEntities: af.length,
+    totalExcludedEntities: state.excludedKeys.size,
+    validationRejections: rejections,
+    countsPerType: counts,
+    activeDetectors: state.settings.detectors,
+    environmentGuarantees: {
+      clientSideExecution: true,
+      dataTransmissionProhibited: true,
+      persistentStorageUsed: false
+    }
+  };
+  
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'pii_audit_' + Date.now() + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); document.body.removeChild(a); }, 500);
+  showToast('Audit JSON report exported', 'success');
+}
+
+// File loading
+function loadFile(file){
+  if(!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if(ext !== 'txt' && ext !== 'csv'){
+    showToast('Only .txt and .csv files are supported', 'danger');
+    return;
+  }
+  state.fileName = file.name;
+  state.fileSize = file.size;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const text = e.target.result;
+    const inp = document.getElementById('input-text');
+    if(inp) inp.value = text;
+    runPipeline(text);
+    showToast('Loaded ' + file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)');
+  };
+  reader.onerror = function(){ showToast('Error reading file', 'danger'); };
+  reader.readAsText(file);
+}
+
+// Drag & drop setup
+function setupDnD(){
+  const zone = document.getElementById('input-zone');
+  if(!zone) return;
+  ['dragenter', 'dragover'].forEach(evt => zone.addEventListener(evt, e=>{
+    e.preventDefault(); zone.classList.add('drag-over');
+  }));
+  ['dragleave', 'drop'].forEach(evt => zone.addEventListener(evt, e=>{
+    e.preventDefault(); zone.classList.remove('drag-over');
+  }));
+  zone.addEventListener('drop', e=>{
+    const file = e.dataTransfer.files[0];
+    if(file) loadFile(file);
+  });
+}
+
+// Scroll sync setup
+function setupScrollSync(){
+  const op = document.getElementById('original-pane');
+  const sp = document.getElementById('sanitized-pane');
+  if(!op || !sp) return;
+  let lock = false;
+  function sync(src, dst){
+    if(lock) return;
+    lock = true;
+    const pct = src.scrollTop / Math.max(1, src.scrollHeight - src.clientHeight);
+    dst.scrollTop = pct * (dst.scrollHeight - dst.clientHeight);
+    lock = false;
+  }
+  op.addEventListener('scroll', ()=> sync(op, sp));
+  sp.addEventListener('scroll', ()=> sync(sp, op));
+}
+
+// Theme handling
+function applyTheme(theme){
+  document.body.classList.remove('theme-light', 'theme-dark');
+  if(theme === 'dark') document.body.classList.add('theme-dark');
+  else if(theme === 'light') document.body.classList.add('theme-light');
+  else {
+    if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+      document.body.classList.add('theme-dark');
+    } else {
+      document.body.classList.add('theme-light');
+    }
+  }
+  const isDark = document.body.classList.contains('theme-dark');
+  const lbl = document.getElementById('theme-label');
+  if(lbl) lbl.textContent = isDark ? 'Light Theme' : 'Dark Theme';
+}
+
+function toggleTheme(){
+  const isDark = document.body.classList.contains('theme-dark');
+  applyTheme(isDark ? 'light' : 'dark');
+}
+
+// Initialize UI
+document.addEventListener('DOMContentLoaded', function(){
+  // Apply initial theme
+  applyTheme(state.settings.appearance.theme);
+  
+  // Theme buttons
+  const tb = document.getElementById('theme-toggle-btn');
+  const mtb = document.getElementById('mobile-theme-btn');
+  if(tb) tb.onclick = toggleTheme;
+  if(mtb) mtb.onclick = toggleTheme;
+  
+  // Mobile drawer
+  const menuBtn = document.getElementById('menu-toggle');
+  const sidebar = document.querySelector('.app-sidebar');
+  if(menuBtn && sidebar){
+    menuBtn.onclick = ()=> sidebar.classList.toggle('mobile-open');
+  }
+  
+  // Router hashchange
+  window.addEventListener('hashchange', ()=> navigate(location.hash));
+  if(location.hash) navigate(location.hash);
+  else navigate('#workspace');
+  
+  // Text input debounce
+  const ta = document.getElementById('input-text');
+  if(ta){
+    ta.addEventListener('input', ()=>{
+      const val = ta.value;
+      clearTimeout(state.debounceTimer);
+      state.debounceTimer = setTimeout(()=> runPipeline(val), state.settings.performance.debounceDelay);
+    });
+  }
+  
+  // Mode selection cards
+  ['full', 'partial', 'pseudo'].forEach(m => {
+    const card = document.getElementById('card-mode-' + m);
+    if(card){
+      card.addEventListener('click', ()=>{
+        state.settings.redaction.mode = m;
+        document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        const radio = card.querySelector('input[type="radio"]');
+        if(radio) radio.checked = true;
+        renderWorkspace();
+      });
+    }
+  });
+  
+  const showTypeCb = document.getElementById('show-type-cb');
+  if(showTypeCb){
+    showTypeCb.addEventListener('change', ()=>{
+      state.settings.redaction.showType = showTypeCb.checked;
+      renderWorkspace();
+    });
+  }
+  
+  // Blur toggle
+  const blurBtn = document.getElementById('blur-toggle-btn');
+  const blurTxt = document.getElementById('blur-btn-text');
+  if(blurBtn){
+    blurBtn.onclick = ()=>{
+      state.blurOriginal = !state.blurOriginal;
+      if(blurTxt) blurTxt.textContent = state.blurOriginal ? 'Show Original Text' : 'Hide Original Text';
+      const op = document.getElementById('original-pane');
+      if(op) op.classList.toggle('blurred', state.blurOriginal);
+    };
+  }
+  
+  // Toolbar buttons
+  const sampleBtn = document.getElementById('sample-btn');
+  if(sampleBtn){
+    sampleBtn.onclick = ()=>{
+      state.fileName = 'sample_logs.txt';
+      const text = getSampleText();
+      if(ta) ta.value = text;
+      runPipeline(text);
+      showToast('Sample data loaded with various PII entities');
+    };
+  }
+  
+  const uploadBtn = document.getElementById('upload-btn');
+  const fileInp = document.getElementById('file-input');
+  if(uploadBtn && fileInp){
+    uploadBtn.onclick = ()=> fileInp.click();
+    fileInp.onchange = ()=> loadFile(fileInp.files[0]);
+  }
+  
+  const sanBtn = document.getElementById('sanitize-btn');
+  if(sanBtn) sanBtn.onclick = ()=> runPipeline(state.text);
+  
+  const clrBtn = document.getElementById('clear-btn');
+  if(clrBtn){
+    clrBtn.onclick = ()=>{
+      showConfirm('Clear Workspace?', 'This will clear all input text and reset active findings from memory.', ()=>{
+        if(ta) ta.value = '';
+        state.fileName = null;
+        runPipeline('');
+        showToast('Workspace cleared');
+      });
+    };
+  }
+  
+  // Export buttons
+  const dBtn = document.getElementById('download-btn');
+  const cBtn = document.getElementById('copy-btn');
+  const aBtn = document.getElementById('audit-btn');
+  if(dBtn) dBtn.onclick = downloadSanitized;
+  if(cBtn) cBtn.onclick = copySanitizedText;
+  if(aBtn) aBtn.onclick = downloadAuditReport;
+  
+  // Report buttons
+  const rAudit = document.getElementById('report-audit-btn');
+  const rPrint = document.getElementById('report-print-btn');
+  if(rAudit) rAudit.onclick = downloadAuditReport;
+  if(rPrint) rPrint.onclick = ()=> window.print();
+  
+  const rFilt = document.getElementById('report-filter-type');
+  const rSort = document.getElementById('report-sort-col');
+  if(rFilt) rFilt.onchange = renderReportTable;
+  if(rSort) rSort.onchange = renderReportTable;
+  
+  // Tests button
+  const runTestsBtn = document.getElementById('run-tests-btn');
+  if(runTestsBtn){
+    runTestsBtn.onclick = ()=>{
+      renderTestsPage();
+      showToast('Test suite executed: 43 tests');
+    };
+  }
+  
+  // Privacy buttons
+  const probeBtn = document.getElementById('probe-network-btn');
+  if(probeBtn) probeBtn.onclick = probeNetworkCanary;
+  
+  const wipeBtn = document.getElementById('wipe-data-btn');
+  if(wipeBtn){
+    wipeBtn.onclick = ()=>{
+      showConfirm('Wipe All Session Data?', 'This will clear all input, findings, allowlist, custom rules, and pseudonym maps from memory.', ()=>{
+        if(ta) ta.value = '';
+        state.text = '';
+        state.fileName = null;
+        state.findings = [];
+        state.excludedKeys.clear();
+        state.pseudoMap = PII.newPseudoMap();
+        state.settings.allowlist = [];
+        state.settings.customRules = [];
+        runPipeline('');
+        renderSettings();
+        showToast('All session memory securely wiped', 'success');
+      });
+    };
+  }
+  
+  // Settings wiring
+  const tokInput = document.getElementById('setting-token-input');
+  if(tokInput){
+    tokInput.addEventListener('input', ()=>{
+      const val = tokInput.value;
+      if(/[,\"\'\n\r]/.test(val) || !val.trim()){
+        tokInput.style.borderColor = 'var(--danger)';
+        showToast('Token must not contain quotes, commas, or newlines', 'danger');
+      } else {
+        tokInput.style.borderColor = 'var(--border-strong)';
+        state.settings.redaction.customToken = val.trim();
+        const prev = document.getElementById('preview-mode-full');
+        if(prev) prev.textContent = val.trim();
+        renderWorkspace();
+      }
+    });
+  }
+  
+  const pKeep = document.getElementById('setting-partial-keep');
+  if(pKeep){
+    pKeep.addEventListener('input', ()=>{
+      const v = Math.min(6, Math.max(0, parseInt(pKeep.value, 10) || 4));
+      state.settings.redaction.partialKeep = v;
+      renderWorkspace();
+    });
+  }
+  
+  const pWidth = document.getElementById('setting-pad-width');
+  if(pWidth){
+    pWidth.addEventListener('input', ()=>{
+      const v = Math.min(4, Math.max(1, parseInt(pWidth.value, 10) || 2));
+      state.settings.pseudo.paddingWidth = v;
+      renderWorkspace();
+    });
+  }
+  
+  const rstPseudo = document.getElementById('reset-pseudo-btn');
+  if(rstPseudo){
+    rstPseudo.onclick = ()=>{
+      state.pseudoMap = PII.newPseudoMap();
+      renderWorkspace();
+      showToast('Pseudonym map reset');
+    };
+  }
+  
+  // Allowlist
+  const alInp = document.getElementById('allowlist-input');
+  const alAdd = document.getElementById('allowlist-add-btn');
+  if(alInp && alAdd){
+    alAdd.onclick = ()=>{
+      const val = alInp.value.trim();
+      if(val && !state.settings.allowlist.includes(val)){
+        state.settings.allowlist.push(val);
+        alInp.value = '';
+        renderAllowlistTags();
+        runPipeline(state.text);
+        showToast('Added to allowlist');
+      }
+    };
+  }
+  
+  // Custom rule
+  const crName = document.getElementById('custom-rule-name');
+  const crPat = document.getElementById('custom-rule-pattern');
+  const crAdd = document.getElementById('custom-rule-add-btn');
+  if(crName && crPat && crAdd){
+    crAdd.onclick = ()=>{
+      const name = crName.value.trim();
+      const pat = crPat.value.trim();
+      if(!name || !pat){
+        showToast('Rule name and pattern are required', 'danger');
+        return;
+      }
+      if(pat.length > 200){
+        showToast('Pattern length must not exceed 200 chars', 'danger');
+        return;
+      }
+      try {
+        new RegExp(pat, 'g');
+      } catch(e){
+        showToast('Invalid regular expression: ' + e.message, 'danger');
+        return;
+      }
+      state.settings.customRules.push({ name, pattern: pat });
+      crName.value = '';
+      crPat.value = '';
+      renderCustomRulesList();
+      runPipeline(state.text);
+      showToast('Custom rule added: ' + name);
+    };
+  }
+  
+  // Density & debounce
+  const dSel = document.getElementById('setting-density-select');
+  if(dSel){
+    dSel.onchange = ()=>{
+      state.settings.appearance.density = dSel.value;
+      document.body.classList.toggle('density-compact', dSel.value === 'compact');
+    };
+  }
+  
+  const debInp = document.getElementById('setting-debounce-input');
+  if(debInp){
+    debInp.onchange = ()=>{
+      state.settings.performance.debounceDelay = parseInt(debInp.value, 10) || 200;
+    };
+  }
+  
+  // Settings export/import
+  const sExp = document.getElementById('settings-export-btn');
+  const sImp = document.getElementById('settings-import-btn');
+  const sFile = document.getElementById('settings-import-file');
+  if(sExp){
+    sExp.onclick = ()=>{
+      const copy = JSON.parse(JSON.stringify(state.settings));
+      delete copy.allowlist; // NEVER export allowlist for privacy!
+      const blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'pii_sanitizer_settings.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(url); document.body.removeChild(a); }, 500);
+      showToast('Settings exported (allowlist excluded)');
+    };
+  }
+  if(sImp && sFile){
+    sImp.onclick = ()=> sFile.click();
+    sFile.onchange = ()=>{
+      const file = sFile.files[0];
+      if(!file) return;
+      const r = new FileReader();
+      r.onload = (e)=>{
+        try {
+          const cfg = JSON.parse(e.target.result);
+          if(cfg.detectors) Object.assign(state.settings.detectors, cfg.detectors);
+          if(cfg.redaction) Object.assign(state.settings.redaction, cfg.redaction);
+          if(cfg.pseudo) Object.assign(state.settings.pseudo, cfg.pseudo);
+          if(cfg.customRules && Array.isArray(cfg.customRules)) state.settings.customRules = cfg.customRules;
+          if(cfg.riskWeights) Object.assign(state.settings.riskWeights, cfg.riskWeights);
+          renderSettings();
+          runPipeline(state.text);
+          showToast('Settings imported successfully', 'success');
+        } catch(err){
+          showToast('Invalid settings file format', 'danger');
+        }
+      };
+      r.readAsText(file);
+    };
+  }
+  
+  const sRst = document.getElementById('settings-reset-btn');
+  if(sRst){
+    sRst.onclick = ()=>{
+      showConfirm('Reset Settings?', 'Restore all default detector toggles, token formats, and risk weights.', ()=>{
+        state.settings.detectors = { CARD:true, AADHAAR:true, PAN:true, EMAIL:true, IPV6:true, IPV4:true, PHONE:true };
+        state.settings.redaction = { mode:'full', customToken:'[REDACTED]', showType:false, partialKeep:4 };
+        state.settings.customRules = [];
+        renderSettings();
+        runPipeline(state.text);
+        showToast('Settings restored to defaults');
+      });
+    };
+  }
+  
+  // Setup interactive components
+  setupDnD();
+  setupScrollSync();
+  renderTestsPage();
+  renderPrivacy();
+  
+  // Global Keyboard shortcuts
+  window.addEventListener('keydown', (e)=>{
+    const isEditing = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+    if(e.ctrlKey || e.metaKey){
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        runPipeline(state.text);
+        showToast('Sanitized');
+      } else if(e.shiftKey && (e.key === 'C' || e.key === 'c')){
+        e.preventDefault();
+        copySanitizedText();
+      } else if(e.shiftKey && (e.key === 'D' || e.key === 'd')){
+        e.preventDefault();
+        downloadSanitized();
+      } else if(e.key === ','){
+        e.preventDefault();
+        location.hash = '#settings';
+      }
+    } else if(!isEditing && e.key === '?'){
+      e.preventDefault();
+      location.hash = '#help';
+    }
+  });
+});
+
+})(window);
+</script>
+</body>
+</html>

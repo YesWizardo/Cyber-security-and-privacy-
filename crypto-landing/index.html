@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VAULTEX &mdash; Next-Gen Institutional Crypto &amp; Digital Asset Custody</title>
+  <style>
+/* ============================================================
+   DESIGN TOKENS & SYSTEM
+   ============================================================ */
+:root {
+  --bg-deep: #06090f;
+  --bg-dark: #0a0f1d;
+  --bg-surface: rgba(14, 22, 38, 0.7);
+  --bg-surface-hover: rgba(22, 34, 58, 0.85);
+  --bg-card: rgba(255, 255, 255, 0.035);
+  --bg-card-hover: rgba(255, 255, 255, 0.065);
+  
+  --border-glass: rgba(255, 255, 255, 0.09);
+  --border-glass-glow: rgba(0, 242, 254, 0.3);
+  --border-card: rgba(255, 255, 255, 0.08);
+  
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  
+  --cyan: #00f2fe;
+  --cyan-glow: rgba(0, 242, 254, 0.35);
+  --blue: #4facfe;
+  --purple: #8b5cf6;
+  --purple-glow: rgba(139, 92, 246, 0.35);
+  --emerald: #10b981;
+  --emerald-glow: rgba(16, 185, 129, 0.35);
+  --rose: #f43f5e;
+  
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+  --shadow-neon: 0 0 25px rgba(0, 242, 254, 0.2);
+  --shadow-purple: 0 0 25px rgba(139, 92, 246, 0.25);
+  
+  --glass-blur: blur(20px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Ambient Background Lights & Grid */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.1) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-grid {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  pointer-events: none;
+  z-index: 0;
+  mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+}
+
+.content-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+/* Typography & Utilities */
+h1, h2, h3, h4 {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #ffffff 20%, var(--cyan) 75%, var(--purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  background: rgba(0, 242, 254, 0.08);
+  border: 1px solid rgba(0, 242, 254, 0.25);
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+}
+
+.badge-tag .pulse {
+  width: 6px;
+  height: 6px;
+  background: var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--cyan);
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+}
+
+.glass-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(0, 242, 254, 0.28);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), var(--shadow-neon);
+  transform: translateY(-3px);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.45rem;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+  color: #050b14;
+  font-weight: 700;
+  box-shadow: 0 4px 20px rgba(0, 242, 254, 0.35);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 6px 28px rgba(0, 242, 254, 0.6);
+  transform: translateY(-2px);
+}
+
+.btn-glass {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--cyan);
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+  transform: translateY(-2px);
+}
+
+/* Navbar */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(6, 9, 15, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-glass);
+  padding: 0.9rem 0;
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.logo-icon {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(0, 242, 254, 0.4);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--cyan);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.network-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--emerald);
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-full);
+}
+
+/* Hero Section */
+.hero-section {
+  padding: 5.5rem 0 3.5rem;
+  text-align: center;
+}
+
+.hero-content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.hero-title {
+  font-size: 3.4rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin: 1.35rem 0 1.25rem;
+  line-height: 1.15;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  max-width: 720px;
+  margin: 0 auto 2.25rem;
+  line-height: 1.6;
+}
+
+.hero-cta-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Stats Counter Grid */
+.hero-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-top: 4.5rem;
+}
+
+.stat-item {
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.2rem;
+  font-family: var(--font-mono);
+}
+
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Real-Time Price Tickers */
+.tickers-section {
+  padding: 3rem 0 2rem;
+}
+
+.ticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.ticker-card {
+  padding: 1.25rem 1.35rem;
+  cursor: pointer;
+}
+
+.ticker-card.active-asset {
+  border-color: var(--cyan);
+  background: rgba(0, 242, 254, 0.05);
+  box-shadow: 0 0 25px rgba(0, 242, 254, 0.15);
+}
+
+.ticker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.asset-info {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.asset-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.asset-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.asset-symbol {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.ticker-price {
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: #fff;
+  margin-bottom: 0.35rem;
+}
+
+.ticker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ticker-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+.change-up {
+  color: var(--emerald);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.change-down {
+  color: var(--rose);
+  background: rgba(244, 63, 94, 0.12);
+}
+
+/* Interactive Canvas Chart */
+.chart-container-card {
+  padding: 1.75rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.chart-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.chart-live-price {
+  font-size: 2.2rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: #fff;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeframe-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-card);
+  color: var(--text-muted);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.timeframe-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.timeframe-btn.active {
+  background: var(--cyan);
+  color: #06090f;
+  border-color: var(--cyan);
+  font-weight: 700;
+}
+
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 340px;
+}
+
+canvas#price-chart {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: rgba(14, 22, 38, 0.95);
+  border: 1px solid var(--border-glass-glow);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  pointer-events: none;
+  display: flex;
+  gap: 1rem;
+}
+
+/* Security Architecture Section */
+.section-heading {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 3.5rem;
+}
+
+.section-title {
+  font-size: 2.4rem;
+  margin-top: 0.85rem;
+}
+
+.section-desc {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 0.65rem;
+}
+
+.security-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.security-card {
+  padding: 2rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sec-icon-wrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: rgba(0, 242, 254, 0.08);
+  border: 1px solid rgba(0, 242, 254, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cyan);
+  margin-bottom: 1.35rem;
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.12);
+}
+
+.sec-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.65rem;
+}
+
+.sec-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 1.25rem;
+}
+
+.sec-tag {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Interactive MPC Sharding Sandbox */
+.mpc-sandbox-card {
+  margin-top: 2.5rem;
+  padding: 2.25rem 2.5rem;
+  background: linear-gradient(135deg, rgba(14, 22, 38, 0.8) 0%, rgba(20, 15, 38, 0.8) 100%);
+}
+
+.mpc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.slider-container {
+  margin: 1.5rem 0;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+.shards-visual {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.shard-node {
+  flex: 1;
+  min-width: 90px;
+  padding: 0.75rem 0.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.shard-node.active-shard {
+  background: rgba(0, 242, 254, 0.1);
+  border-color: var(--cyan);
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+}
+
+.shard-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  margin: 0 auto 0.4rem;
+}
+
+.shard-node.active-shard .shard-status-dot {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+/* Wallet Showcase Section */
+.wallet-section {
+  padding: 5.5rem 0 3.5rem;
+}
+
+.wallet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.wallet-card {
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.wallet-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1.15rem;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-card);
+}
+
+.wallet-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.wallet-type {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+/* Trust & Audit Indicators */
+.trust-section {
+  padding: 4rem 0 3rem;
+  border-top: 1px solid var(--border-glass);
+}
+
+.auditor-logos {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 2rem;
+  opacity: 0.7;
+  filter: grayscale(100%);
+  transition: all 0.3s;
+}
+
+.auditor-logos:hover {
+  opacity: 1;
+  filter: grayscale(0%);
+}
+
+.auditor-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+/* Live Security Audit Feed */
+.audit-feed-card {
+  margin-top: 2.5rem;
+  padding: 1.5rem 2rem;
+}
+
+.feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.feed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+}
+
+.feed-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.feed-time {
+  color: var(--text-dim);
+  font-size: 0.74rem;
+}
+
+/* Staking Calculator */
+.calc-section {
+  padding: 4rem 0 5.5rem;
+}
+
+.calc-card {
+  padding: 2.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.calc-result-box {
+  background: rgba(0, 242, 254, 0.04);
+  border: 1px solid var(--border-glass-glow);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  text-align: center;
+}
+
+.calc-est-yield {
+  font-size: 2.8rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  margin: 0.5rem 0;
+}
+
+/* Modal Dialog */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(4, 7, 13, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-box {
+  width: 90%;
+  max-width: 440px;
+  padding: 2rem;
+  background: #0d1424;
+  border: 1px solid var(--border-glass-glow);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), var(--shadow-neon);
+  transform: translateY(20px);
+  transition: transform 0.25s ease;
+}
+
+.modal-overlay.active .modal-box {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.wallet-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wallet-select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.15rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.wallet-select-btn:hover {
+  background: rgba(0, 242, 254, 0.08);
+  border-color: var(--cyan);
+  transform: translateX(4px);
+}
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border-glass);
+  padding: 4rem 0 2rem;
+  background: rgba(4, 7, 13, 0.85);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 2.5rem;
+  margin-bottom: 3.5rem;
+}
+
+.footer-col h4 {
+  font-size: 0.95rem;
+  margin-bottom: 1.15rem;
+  color: #fff;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: var(--cyan);
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* Responsive Media Queries */
+@media (max-width: 1024px) {
+  .hero-stats-grid, .ticker-grid, .security-grid, .wallet-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mpc-grid, .calc-card, .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-title {
+    font-size: 2.4rem;
+  }
+  .hero-stats-grid, .ticker-grid, .security-grid, .wallet-grid {
+    grid-template-columns: 1fr;
+  }
+  .nav-links {
+    display: none;
+  }
+}
+  </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="content-wrapper">
+  <!-- Navigation Header -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06090f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <span>VAULTEX</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#markets">Markets</a></li>
+        <li><a href="#security">Security Core</a></li>
+        <li><a href="#mpc-demo">MPC Sharding</a></li>
+        <li><a href="#wallets">Integrations</a></li>
+        <li><a href="#calculator">Staking Vault</a></li>
+        <li><a href="#audits">Audits</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div class="network-pill">
+          <span class="badge-tag pulse" style="padding:0; box-shadow:none;"></span>
+          <span>Mainnet • 48k TPS</span>
+        </div>
+        <button id="connect-wallet-btn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"></path><circle cx="18" cy="16" r="2"></circle></svg>
+          <span id="wallet-btn-label">Connect Wallet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-content">
+      <div class="badge-tag">
+        <span class="pulse"></span>
+        <span>Institutional-Grade Custody &amp; Lattice Cryptography</span>
+      </div>
+
+      <h1 class="hero-title">
+        The Fortified Financial Layer for <span class="text-gradient">Digital Assets</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Eliminate single-point-of-failure vulnerabilities. Protect treasury and liquidity pools with sub-second MPC key sharding, quantum-resistant enclave execution, and real-time Merkle proof of reserves.
+      </p>
+
+      <div class="hero-cta-group">
+        <a href="#markets" class="btn btn-primary" style="padding:0.85rem 1.85rem; font-size:1rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+          Explore Live Terminal
+        </a>
+        <a href="#security" class="btn btn-glass" style="padding:0.85rem 1.85rem; font-size:1rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Security Whitepaper
+        </a>
+      </div>
+
+      <!-- Live Counter Metrics -->
+      <div class="hero-stats-grid">
+        <div class="glass-card stat-item">
+          <div class="stat-number text-gradient-cyan">$4.85B+</div>
+          <div class="stat-label">Total Volume Secured</div>
+        </div>
+        <div class="glass-card stat-item">
+          <div class="stat-number">100%</div>
+          <div class="stat-label">Cold Reserve Ratio</div>
+        </div>
+        <div class="glass-card stat-item">
+          <div class="stat-number" style="color:var(--emerald);">&lt; 14ms</div>
+          <div class="stat-label">Threshold Sign Latency</div>
+        </div>
+        <div class="glass-card stat-item">
+          <div class="stat-number">0</div>
+          <div class="stat-label">Historical Breaches</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real-Time Price Tickers & Interactive Chart -->
+  <section id="markets" class="tickers-section">
+    <div class="container">
+      <div class="section-heading" style="margin-bottom:2rem;">
+        <span class="badge-tag">Live Liquidity Feed</span>
+        <h2 class="section-title">Institutional Market Depth</h2>
+        <p class="section-desc">Streaming live low-latency quotes from global distributed automated market makers.</p>
+      </div>
+
+      <!-- 4 Ticker Cards -->
+      <div class="ticker-grid" id="ticker-cards-row">
+        <!-- BTC -->
+        <div class="glass-card ticker-card active-asset" data-asset="BTC">
+          <div class="ticker-header">
+            <div class="asset-info">
+              <div class="asset-icon" style="background:#f7931a; color:#fff;">₿</div>
+              <div>
+                <div class="asset-name">Bitcoin</div>
+                <div class="asset-symbol">BTC / USDT</div>
+              </div>
+            </div>
+            <span class="badge-tag" style="padding:0.15rem 0.5rem; font-size:0.68rem;">RANK #1</span>
+          </div>
+          <div class="ticker-price" id="btc-price">$94,820.50</div>
+          <div class="ticker-footer">
+            <span class="ticker-change change-up" id="btc-change">+3.42%</span>
+            <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">Vol $48.2B</span>
+          </div>
+        </div>
+
+        <!-- ETH -->
+        <div class="glass-card ticker-card" data-asset="ETH">
+          <div class="ticker-header">
+            <div class="asset-info">
+              <div class="asset-icon" style="background:#627eea; color:#fff;">Ξ</div>
+              <div>
+                <div class="asset-name">Ethereum</div>
+                <div class="asset-symbol">ETH / USDT</div>
+              </div>
+            </div>
+            <span class="badge-tag" style="padding:0.15rem 0.5rem; font-size:0.68rem;">RANK #2</span>
+          </div>
+          <div class="ticker-price" id="eth-price">$3,640.80</div>
+          <div class="ticker-footer">
+            <span class="ticker-change change-up" id="eth-change">+4.15%</span>
+            <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">Vol $22.1B</span>
+          </div>
+        </div>
+
+        <!-- SOL -->
+        <div class="glass-card ticker-card" data-asset="SOL">
+          <div class="ticker-header">
+            <div class="asset-info">
+              <div class="asset-icon" style="background:#14f195; color:#000;">S</div>
+              <div>
+                <div class="asset-name">Solana</div>
+                <div class="asset-symbol">SOL / USDT</div>
+              </div>
+            </div>
+            <span class="badge-tag" style="padding:0.15rem 0.5rem; font-size:0.68rem;">RANK #4</span>
+          </div>
+          <div class="ticker-price" id="sol-price">$214.25</div>
+          <div class="ticker-footer">
+            <span class="ticker-change change-up" id="sol-change">+7.82%</span>
+            <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">Vol $11.4B</span>
+          </div>
+        </div>
+
+        <!-- AVAX -->
+        <div class="glass-card ticker-card" data-asset="AVAX">
+          <div class="ticker-header">
+            <div class="asset-info">
+              <div class="asset-icon" style="background:#e84142; color:#fff;">A</div>
+              <div>
+                <div class="asset-name">Avalanche</div>
+                <div class="asset-symbol">AVAX / USDT</div>
+              </div>
+            </div>
+            <span class="badge-tag" style="padding:0.15rem 0.5rem; font-size:0.68rem;">RANK #10</span>
+          </div>
+          <div class="ticker-price" id="avax-price">$42.10</div>
+          <div class="ticker-footer">
+            <span class="ticker-change change-up" id="avax-change">+1.95%</span>
+            <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">Vol $3.8B</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Interactive Price Chart Card -->
+      <div class="glass-card chart-container-card">
+        <div class="chart-header">
+          <div class="chart-title-area">
+            <div>
+              <span id="selected-asset-symbol" style="font-size:1.1rem; font-weight:700; color:#fff;">BTC / USDT</span>
+              <span style="font-size:0.78rem; color:var(--text-dim); margin-left:0.5rem;">Perpetual Contract</span>
+            </div>
+            <div class="chart-live-price" id="chart-display-price">$94,820.50</div>
+          </div>
+
+          <div class="chart-controls">
+            <button class="timeframe-btn" data-tf="1H">1H</button>
+            <button class="timeframe-btn active" data-tf="24H">24H</button>
+            <button class="timeframe-btn" data-tf="7D">7D</button>
+            <button class="timeframe-btn" data-tf="1M">1M</button>
+            <button class="timeframe-btn" data-tf="1Y">1Y</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="price-chart"></canvas>
+          <div class="chart-tooltip" id="chart-tooltip">
+            <span>Time: <strong id="tooltip-time">Now</strong></span>
+            <span>Price: <strong id="tooltip-price">$94,820.50</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security Features Section -->
+  <section id="security" style="padding: 5.5rem 0;">
+    <div class="container">
+      <div class="section-heading">
+        <span class="badge-tag">Zero-Trust Cryptographic Engine</span>
+        <h2 class="section-title">Engineered to Withstand Nation-State Threats</h2>
+        <p class="section-desc">Traditional cold storage leaves single points of compromise. VAULTEX implements multi-layer zero-knowledge authorization.</p>
+      </div>
+
+      <div class="security-grid">
+        <!-- Feature 1 -->
+        <div class="glass-card security-card">
+          <div>
+            <div class="sec-icon-wrapper">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <h3 class="sec-title">MPC-CMP Key Sharding</h3>
+            <p class="sec-desc">Private keys never exist as a whole in memory or disk. Threshold signatures are computed collectively without key reassembly.</p>
+          </div>
+          <span class="sec-tag">&bull; FIPS 140-3 LEVEL 4</span>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="glass-card security-card">
+          <div>
+            <div class="sec-icon-wrapper" style="color:var(--purple); border-color:rgba(139, 92, 246, 0.3); background:rgba(139, 92, 246, 0.08);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            </div>
+            <h3 class="sec-title">Post-Quantum Lattice Shield</h3>
+            <p class="sec-desc">Hardened against Shor's algorithm via Kyber-1024 and Dilithium-5 lattice-based cryptographic encapsulation.</p>
+          </div>
+          <span class="sec-tag" style="color:var(--purple);">&bull; QUANTUM RESISTANT</span>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="glass-card security-card">
+          <div>
+            <div class="sec-icon-wrapper" style="color:var(--emerald); border-color:rgba(16, 185, 129, 0.3); background:rgba(16, 185, 129, 0.08);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <h3 class="sec-title">On-Chain Merkle Solvency</h3>
+            <p class="sec-desc">Verify 100% of backing assets in real-time. Automated ZK-SNARK proofs publish cryptographic liabilities every 60 seconds.</p>
+          </div>
+          <span class="sec-tag" style="color:var(--emerald);">&bull; PROOF OF RESERVE</span>
+        </div>
+      </div>
+
+      <!-- Interactive MPC Sharding Sandbox Demo -->
+      <div id="mpc-demo" class="glass-card mpc-sandbox-card">
+        <div class="mpc-grid">
+          <div>
+            <span class="badge-tag">Interactive Simulation</span>
+            <h3 style="font-size:1.8rem; margin:0.75rem 0 0.5rem;">Multi-Party Quorum Threshold Simulator</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;">
+              Test how threshold signatures authorize multi-million dollar transfers without ever exposing private seed material. Adjust the required signatory quorum slider:
+            </p>
+
+            <div class="slider-container">
+              <div class="slider-labels">
+                <span>Quorum Requirement:</span>
+                <strong id="quorum-display" style="color:var(--cyan); font-family:var(--font-mono);">3 of 5 Shards (60%)</strong>
+              </div>
+              <input type="range" id="quorum-slider" min="2" max="5" value="3">
+            </div>
+
+            <button id="sim-sign-btn" class="btn btn-primary" style="margin-top:0.5rem;">
+              Simulate Threshold Signing
+            </button>
+            <span id="sign-status-text" style="margin-left:1rem; font-size:0.85rem; font-family:var(--font-mono); color:var(--emerald);">Status: Quorum Ready</span>
+          </div>
+
+          <div>
+            <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.75rem;">
+              Distributed HSM Geographies
+            </div>
+            <div class="shards-visual">
+              <div class="shard-node active-shard" id="shard-1">
+                <div class="shard-status-dot"></div>
+                <div style="font-weight:700; font-size:0.82rem;">Zurich</div>
+                <div style="font-size:0.7rem; color:var(--text-dim);">Enclave A</div>
+              </div>
+              <div class="shard-node active-shard" id="shard-2">
+                <div class="shard-status-dot"></div>
+                <div style="font-weight:700; font-size:0.82rem;">Singapore</div>
+                <div style="font-size:0.7rem; color:var(--text-dim);">Enclave B</div>
+              </div>
+              <div class="shard-node active-shard" id="shard-3">
+                <div class="shard-status-dot"></div>
+                <div style="font-weight:700; font-size:0.82rem;">Reykjavik</div>
+                <div style="font-size:0.7rem; color:var(--text-dim);">Enclave C</div>
+              </div>
+              <div class="shard-node" id="shard-4">
+                <div class="shard-status-dot"></div>
+                <div style="font-weight:700; font-size:0.82rem;">Tokyo</div>
+                <div style="font-size:0.7rem; color:var(--text-dim);">Enclave D</div>
+              </div>
+              <div class="shard-node" id="shard-5">
+                <div class="shard-status-dot"></div>
+                <div style="font-weight:700; font-size:0.82rem;">Frankfurt</div>
+                <div style="font-size:0.7rem; color:var(--text-dim);">Enclave E</div>
+              </div>
+            </div>
+
+            <div style="margin-top:1.25rem; font-size:0.8rem; font-family:var(--font-mono); color:var(--text-dim); background:rgba(0,0,0,0.3); padding:0.75rem; border-radius:var(--radius-sm); border:1px solid rgba(255,255,255,0.05);">
+              <div>Hash: <span id="mock-hash" style="color:var(--text-main);">0x9e8a71b...3f8021a</span></div>
+              <div>Proof: <span style="color:var(--emerald);">zk-SNARK Verified (12ms)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wallet Integration Showcase -->
+  <section id="wallets" class="wallet-section">
+    <div class="container">
+      <div class="section-heading">
+        <span class="badge-tag">Cross-Chain Interoperability</span>
+        <h2 class="section-title">Seamless Hardware &amp; Web3 Integrations</h2>
+        <p class="section-desc">Connect directly via universal protocols. Works flawlessly across EVM, Solana SVM, and Bitcoin Taproot.</p>
+      </div>
+
+      <div class="wallet-grid">
+        <div class="glass-card wallet-card" onclick="openWalletModal()">
+          <div class="wallet-logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f6851b" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          </div>
+          <div class="wallet-name">MetaMask</div>
+          <div class="wallet-type">EVM &amp; Layer-2</div>
+        </div>
+
+        <div class="glass-card wallet-card" onclick="openWalletModal()">
+          <div class="wallet-logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ab9ff2" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+          </div>
+          <div class="wallet-name">Phantom</div>
+          <div class="wallet-type">Solana SVM</div>
+        </div>
+
+        <div class="glass-card wallet-card" onclick="openWalletModal()">
+          <div class="wallet-logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </div>
+          <div class="wallet-name">Ledger Stax</div>
+          <div class="wallet-type">Hardware Air-Gap</div>
+        </div>
+
+        <div class="glass-card wallet-card" onclick="openWalletModal()">
+          <div class="wallet-logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3b99fc" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="12 8 8 12 12 16 16 12 12 8"></polygon></svg>
+          </div>
+          <div class="wallet-name">WalletConnect v2</div>
+          <div class="wallet-type">Universal QR Protocol</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Staking & Yield Calculator -->
+  <section id="calculator" class="calc-section">
+    <div class="container">
+      <div class="glass-card calc-card">
+        <div>
+          <span class="badge-tag">Institutional Yield Vault</span>
+          <h2 style="font-size:2.2rem; margin:0.75rem 0 1rem;">Compound Staking Estimator</h2>
+          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1.75rem; line-height:1.6;">
+            Calculate your non-custodial staking rewards protected by our zero-slashing insurance guarantee pool.
+          </p>
+
+          <div style="margin-bottom:1.5rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem; font-size:0.85rem;">
+              <span>Select Protected Asset:</span>
+              <strong id="calc-apy-label" style="color:var(--cyan); font-family:var(--font-mono);">7.82% APY</strong>
+            </div>
+            <select id="calc-asset-select" style="width:100%; padding:0.75rem; background:rgba(255,255,255,0.05); border:1px solid var(--border-card); border-radius:var(--radius-sm); color:#fff; font-size:0.95rem;">
+              <option value="SOL">Solana (SOL) &mdash; 7.82% APY</option>
+              <option value="ETH">Ethereum (ETH) &mdash; 4.15% APY</option>
+              <option value="AVAX">Avalanche (AVAX) &mdash; 6.45% APY</option>
+              <option value="BTC">Bitcoin Vault (BTC) &mdash; 3.40% APY</option>
+            </select>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem; font-size:0.85rem;">
+              <span>Allocation Principal:</span>
+              <strong id="calc-principal-display" style="font-family:var(--font-mono); color:#fff;">$50,000 USD</strong>
+            </div>
+            <input type="range" id="calc-principal-slider" min="5000" max="500000" step="5000" value="50000">
+          </div>
+        </div>
+
+        <div class="calc-result-box">
+          <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-dim); font-weight:700;">
+            Estimated Annual Compounded Returns
+          </div>
+          <div class="calc-est-yield" id="calc-result-number">+$3,910.00</div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">
+            Total Portfolio Value: <strong id="calc-total-portfolio" style="color:#fff;">$53,910.00</strong>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="openWalletModal()">
+            Deposit to Secured Vault
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Indicators & Auditor Badges -->
+  <section id="audits" class="trust-section">
+    <div class="container">
+      <div style="text-align:center; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:2rem; font-weight:700;">
+        Independently Audited &amp; Formally Verified By
+      </div>
+      <div class="auditor-logos">
+        <div class="auditor-item">🛡 CERTIK</div>
+        <div class="auditor-item">⚡ OPENZEPPELIN</div>
+        <div class="auditor-item">🔒 KUDELSKI SECURITY</div>
+        <div class="auditor-item">⚔ TRAIL OF BITS</div>
+        <div class="auditor-item">🎯 HALBORN</div>
+      </div>
+
+      <!-- Real-Time Audit Verification Stream -->
+      <div class="glass-card audit-feed-card">
+        <div class="feed-header">
+          <div style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.95rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <span>Live Cryptographic Proofs Stream</span>
+          </div>
+          <span style="font-size:0.75rem; color:var(--emerald); font-family:var(--font-mono);">&bull; Real-Time Sync</span>
+        </div>
+
+        <div class="feed-list" id="audit-feed-list">
+          <div class="feed-item">
+            <div class="feed-left">
+              <span style="color:var(--emerald);">✓ MERKLE_ROOT_PUB</span>
+              <span>Root: 0x4f8a...8821 (Cold Reserve 100.08%)</span>
+            </div>
+            <span class="feed-time">12 seconds ago</span>
+          </div>
+          <div class="feed-item">
+            <div class="feed-left">
+              <span style="color:var(--cyan);">✓ MPC_QUORUM_ROT</span>
+              <span>Lattice Key Refresh Cycle Complete (Zurich HSM)</span>
+            </div>
+            <span class="feed-time">48 seconds ago</span>
+          </div>
+          <div class="feed-item">
+            <div class="feed-left">
+              <span style="color:var(--purple);">✓ SOC2_ATTEST</span>
+              <span>Automated continuous compliance check passed</span>
+            </div>
+            <span class="feed-time">2 mins ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="logo" style="margin-bottom:1rem;">
+            <div class="logo-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06090f" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <span>VAULTEX</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.86rem; line-height:1.6; max-width:320px;">
+            The zero-trust custody standard for digital asset managers, high-frequency desks, and Web3 protocols worldwide.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Infrastructure</h4>
+          <ul class="footer-links">
+            <li><a href="#security">MPC Key Engine</a></li>
+            <li><a href="#security">Lattice Cryptography</a></li>
+            <li><a href="#audits">Proof of Reserves</a></li>
+            <li><a href="#markets">Liquidity Gateway</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Compliance</h4>
+          <ul class="footer-links">
+            <li><a href="#">SOC 2 Type II</a></li>
+            <li><a href="#">ISO 27001 Certification</a></li>
+            <li><a href="#">CertiK Formal Verification</a></li>
+            <li><a href="#">Regulatory Disclosures</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Developers</h4>
+          <ul class="footer-links">
+            <li><a href="#">API Documentation</a></li>
+            <li><a href="#">SDK Repositories</a></li>
+            <li><a href="#">Bug Bounty ($2.5M)</a></li>
+            <li><a href="#">Network Status (100%)</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 VAULTEX Protocol. All Rights Reserved. Air-gapped &amp; Cryptographically Secured.</div>
+        <div style="display:flex; gap:1.5rem;">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Security Disclosure</a>
+          <a href="#">Terms of Protocol</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Wallet Connect Modal -->
+<div class="modal-overlay" id="wallet-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="font-size:1.25rem;">Connect Web3 Wallet</h3>
+      <button class="btn btn-glass" style="padding:0.3rem 0.6rem;" onclick="closeWalletModal()">&times;</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:1.25rem;">
+      Connect an encrypted hardware or browser wallet to access institutional vaults.
+    </p>
+
+    <div class="wallet-select-list">
+      <div class="wallet-select-btn" onclick="simulateConnect('MetaMask')">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <div style="width:28px; height:28px; background:#f6851b; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.8rem; color:#fff;">M</div>
+          <span style="font-weight:600;">MetaMask</span>
+        </div>
+        <span style="font-size:0.75rem; color:var(--cyan);">Popular</span>
+      </div>
+
+      <div class="wallet-select-btn" onclick="simulateConnect('Phantom')">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <div style="width:28px; height:28px; background:#ab9ff2; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.8rem; color:#fff;">P</div>
+          <span style="font-weight:600;">Phantom</span>
+        </div>
+        <span style="font-size:0.75rem; color:var(--emerald);">Fast</span>
+      </div>
+
+      <div class="wallet-select-btn" onclick="simulateConnect('Ledger')">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <div style="width:28px; height:28px; background:#00f2fe; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.8rem; color:#06090f;">L</div>
+          <span style="font-weight:600;">Ledger Hardware</span>
+        </div>
+        <span style="font-size:0.75rem; color:var(--purple);">Air-Gapped</span>
+      </div>
+
+      <div class="wallet-select-btn" onclick="simulateConnect('WalletConnect')">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <div style="width:28px; height:28px; background:#3b99fc; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.8rem; color:#fff;">W</div>
+          <span style="font-weight:600;">WalletConnect</span>
+        </div>
+        <span style="font-size:0.75rem; color:var(--text-dim);">Mobile</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive Chart & Market Logic Scripts -->
+<script>
+(function() {
+  'use strict';
+
+  // State Management
+  const state = {
+    selectedAsset: 'BTC',
+    timeframe: '24H',
+    walletConnected: false,
+    walletAddress: null,
+    prices: {
+      BTC: { price: 94820.50, change: 3.42, base: 92000, vol: '48.2B', color: '#00f2fe' },
+      ETH: { price: 3640.80, change: 4.15, base: 3500, vol: '22.1B', color: '#627eea' },
+      SOL: { price: 214.25, change: 7.82, base: 200, vol: '11.4B', color: '#14f195' },
+      AVAX: { price: 42.10, change: 1.95, base: 41, vol: '3.8B', color: '#e84142' }
+    },
+    chartData: []
+  };
+
+  // Canvas Price Chart Generator
+  const canvas = document.getElementById('price-chart');
+  const ctx = canvas.getContext('2d');
+  let animationFrameId = null;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * window.devicePixelRatio;
+    canvas.height = rect.height * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    renderChart();
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Generate realistic historical trend data
+  function generateChartData(asset, tf) {
+    const pointsCount = tf === '1H' ? 30 : (tf === '24H' ? 60 : 80);
+    const data = [];
+    const base = state.prices[asset].base;
+    let current = base;
+    const now = Date.now();
+    const step = (24 * 3600 * 1000) / pointsCount;
+
+    for (let i = 0; i < pointsCount; i++) {
+      const volatility = base * 0.006;
+      const delta = (Math.random() - 0.48) * volatility;
+      current += delta;
+      data.push({
+        time: new Date(now - (pointsCount - i) * step),
+        price: current
+      });
+    }
+    // Anchor last point to current price
+    data[data.length - 1].price = state.prices[asset].price;
+    return data;
+  }
+
+  function renderChart() {
+    const width = canvas.width / window.devicePixelRatio;
+    const height = canvas.height / window.devicePixelRatio;
+    ctx.clearRect(0, 0, width, height);
+
+    const data = state.chartData;
+    if (!data || data.length < 2) return;
+
+    const prices = data.map(d => d.price);
+    const minPrice = Math.min(...prices) * 0.998;
+    const maxPrice = Math.max(...prices) * 1.002;
+
+    const getX = (i) => (i / (data.length - 1)) * (width - 40) + 20;
+    const getY = (p) => height - 30 - ((p - minPrice) / (maxPrice - minPrice)) * (height - 60);
+
+    // Draw grid lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const y = (height / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(20, y);
+      ctx.lineTo(width - 20, y);
+      ctx.stroke();
+    }
+
+    // Gradient Area Fill
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, 'rgba(0, 242, 254, 0.28)');
+    grad.addColorStop(0.7, 'rgba(0, 242, 254, 0.04)');
+    grad.addColorStop(1, 'rgba(0, 242, 254, 0)');
+
+    ctx.beginPath();
+    ctx.moveTo(getX(0), getY(data[0].price));
+    for (let i = 1; i < data.length; i++) {
+      ctx.lineTo(getX(i), getY(data[i].price));
+    }
+    ctx.lineTo(getX(data.length - 1), height - 20);
+    ctx.lineTo(getX(0), height - 20);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Glowing Trend Line
+    ctx.beginPath();
+    ctx.moveTo(getX(0), getY(data[0].price));
+    for (let i = 1; i < data.length; i++) {
+      ctx.lineTo(getX(i), getY(data[i].price));
+    }
+    ctx.strokeStyle = '#00f2fe';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = 'rgba(0, 242, 254, 0.6)';
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    ctx.shadowBlur = 0; // reset
+
+    // Draw End Pulsing Dot
+    const lastX = getX(data.length - 1);
+    const lastY = getY(data[data.length - 1].price);
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#00f2fe';
+    ctx.shadowColor = '#00f2fe';
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Crosshair & Tooltip Interaction
+  canvas.addEventListener('mousemove', function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const width = rect.width;
+    const data = state.chartData;
+    if (!data.length) return;
+
+    const idx = Math.min(data.length - 1, Math.max(0, Math.round((mouseX / width) * (data.length - 1))));
+    const pt = data[idx];
+
+    const tooltip = document.getElementById('chart-tooltip');
+    const tTime = document.getElementById('tooltip-time');
+    const tPrice = document.getElementById('tooltip-price');
+
+    if (tooltip && pt) {
+      tTime.textContent = pt.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      tPrice.textContent = '$' + pt.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+  });
+
+  // Real-Time Simulated Ticks
+  setInterval(function() {
+    const asset = state.selectedAsset;
+    const delta = (Math.random() - 0.49) * (state.prices[asset].price * 0.001);
+    state.prices[asset].price += delta;
+
+    // Update Ticker Element
+    const pEl = document.getElementById(asset.toLowerCase() + '-price');
+    if (pEl) {
+      pEl.textContent = '$' + state.prices[asset].price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Update Main Chart
+    const dEl = document.getElementById('chart-display-price');
+    if (dEl) {
+      dEl.textContent = '$' + state.prices[asset].price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    if (state.chartData.length) {
+      state.chartData[state.chartData.length - 1].price = state.prices[asset].price;
+      renderChart();
+    }
+  }, 1800);
+
+  // Asset Card Selection Click Handlers
+  const tickerCards = document.querySelectorAll('.ticker-card');
+  tickerCards.forEach(card => {
+    card.addEventListener('click', function() {
+      tickerCards.forEach(c => c.classList.remove('active-asset'));
+      card.classList.add('active-asset');
+
+      const asset = card.getAttribute('data-asset');
+      state.selectedAsset = asset;
+      document.getElementById('selected-asset-symbol').textContent = asset + ' / USDT';
+      document.getElementById('chart-display-price').textContent = '$' + state.prices[asset].price.toLocaleString('en-US', { minimumFractionDigits: 2 });
+
+      state.chartData = generateChartData(asset, state.timeframe);
+      renderChart();
+    });
+  });
+
+  // Timeframe Controls
+  const tfBtns = document.querySelectorAll('.timeframe-btn');
+  tfBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      tfBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.timeframe = btn.getAttribute('data-tf');
+      state.chartData = generateChartData(state.selectedAsset, state.timeframe);
+      renderChart();
+    });
+  });
+
+  // MPC Sharding Interactive Slider
+  const qSlider = document.getElementById('quorum-slider');
+  const qDisplay = document.getElementById('quorum-display');
+  const shards = [1, 2, 3, 4, 5].map(i => document.getElementById('shard-' + i));
+
+  if (qSlider) {
+    qSlider.addEventListener('input', function() {
+      const val = parseInt(qSlider.value, 10);
+      qDisplay.textContent = val + ' of 5 Shards (' + (val * 20) + '%)';
+      shards.forEach((el, idx) => {
+        if (el) el.classList.toggle('active-shard', idx < val);
+      });
+    });
+  }
+
+  const simBtn = document.getElementById('sim-sign-btn');
+  if (simBtn) {
+    simBtn.addEventListener('click', function() {
+      const status = document.getElementById('sign-status-text');
+      const hash = document.getElementById('mock-hash');
+      status.textContent = 'Computing Threshold Signature...';
+      status.style.color = 'var(--cyan)';
+
+      setTimeout(function() {
+        status.textContent = '✓ Threshold Signed & Broadcasted!';
+        status.style.color = 'var(--emerald)';
+        if (hash) {
+          hash.textContent = '0x' + Array.from({length: 16}, () => Math.floor(Math.random()*16).toString(16)).join('') + '...';
+        }
+      }, 700);
+    });
+  }
+
+  // Staking Calculator Logic
+  const calcSelect = document.getElementById('calc-asset-select');
+  const calcSlider = document.getElementById('calc-principal-slider');
+  const calcDisplay = document.getElementById('calc-principal-display');
+  const calcResult = document.getElementById('calc-result-number');
+  const calcTotal = document.getElementById('calc-total-portfolio');
+  const calcApyLabel = document.getElementById('calc-apy-label');
+
+  const apys = {
+    SOL: 0.0782,
+    ETH: 0.0415,
+    AVAX: 0.0645,
+    BTC: 0.0340
+  };
+
+  function updateCalculator() {
+    const asset = calcSelect.value;
+    const apy = apys[asset] || 0.05;
+    const principal = parseFloat(calcSlider.value);
+
+    calcApyLabel.textContent = (apy * 100).toFixed(2) + '% APY';
+    calcDisplay.textContent = '$' + principal.toLocaleString('en-US');
+
+    const yieldAmount = principal * apy;
+    const total = principal + yieldAmount;
+
+    calcResult.textContent = '+$' + yieldAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    calcTotal.textContent = '$' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  if (calcSelect && calcSlider) {
+    calcSelect.addEventListener('change', updateCalculator);
+    calcSlider.addEventListener('input', updateCalculator);
+  }
+
+  // Wallet Modal & Connection Simulator
+  window.openWalletModal = function() {
+    document.getElementById('wallet-modal').classList.add('active');
+  };
+
+  window.closeWalletModal = function() {
+    document.getElementById('wallet-modal').classList.remove('active');
+  };
+
+  window.simulateConnect = function(walletName) {
+    closeWalletModal();
+    const btn = document.getElementById('connect-wallet-btn');
+    const label = document.getElementById('wallet-btn-label');
+
+    label.textContent = 'Connecting ' + walletName + '...';
+
+    setTimeout(function() {
+      state.walletConnected = true;
+      state.walletAddress = '0x71C...' + Math.floor(1000 + Math.random() * 9000);
+      label.textContent = state.walletAddress;
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-glass');
+      btn.style.borderColor = 'var(--emerald)';
+      btn.style.color = 'var(--emerald)';
+    }, 900);
+  };
+
+  document.getElementById('connect-wallet-btn').addEventListener('click', function() {
+    if (state.walletConnected) {
+      if (confirm('Disconnect wallet ' + state.walletAddress + '?')) {
+        state.walletConnected = false;
+        state.walletAddress = null;
+        const btn = document.getElementById('connect-wallet-btn');
+        const label = document.getElementById('wallet-btn-label');
+        label.textContent = 'Connect Wallet';
+        btn.classList.add('btn-primary');
+        btn.classList.remove('btn-glass');
+        btn.style.borderColor = 'transparent';
+        btn.style.color = '#050b14';
+      }
+    } else {
+      openWalletModal();
+    }
+  });
+
+  // Modal Backdrop Click to Close
+  document.getElementById('wallet-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeWalletModal();
+  });
+
+  // Initial Load
+  state.chartData = generateChartData(state.selectedAsset, state.timeframe);
+  setTimeout(resizeCanvas, 100);
+  updateCalculator();
+
+})();
+</script>
+</body>
+</html>
